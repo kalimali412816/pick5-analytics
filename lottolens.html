@@ -3789,7 +3789,7 @@ tr:hover td{background:var(--b0);}
 </main>
 
 <!-- Data file: bump ?v=N every time you update lottolens-data.js to force browsers to fetch the new version -->
-<script src="lottolens-data.js?v=683"></script>
+<script src="lottolens-data.js?v=685"></script>
 <script>
 
 // ================================================================
@@ -6258,6 +6258,22 @@ function _buildBirthdaySumClusterWidget(){
 
 // ── Consecutive Pattern Streak Widget ────────────────────────────
 let _consecWidgetCache2=null;
+// Main-page copy bar: draws from the "next historical date" of every active chain shown below
+function _nextDatesBar(map){
+  const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dks=[...map.keys()].sort().reverse();
+  if(!dks.length) return '';
+  const set=new Set(dks);
+  const recs=ALL.filter(r=>set.has(r.dk)).sort((a,b)=>a.dk<b.dk?1:a.dk>b.dk?-1:a.state.localeCompare(b.state)||(a.draw==='midday'?-1:1));
+  const lab=dk=>{const p=dk.split('-');return mn[+p[1]-1]+' '+(+p[2])+' '+p[0];};
+  let s=`<div style="background:#fff;border:1.5px solid #c7d2fe;border-radius:8px;padding:10px 12px;margin-bottom:10px;">`;
+  s+=`<div style="font-size:.72rem;font-weight:700;color:#3730a3;margin-bottom:3px;">📋 Copy draws from the next historical dates · ${dks.length} date${dks.length!==1?'s':''} · ${recs.length} draws</div>`;
+  s+=`<div style="font-size:.66rem;color:var(--g5);margin-bottom:8px;">${dks.map(dk=>lab(dk)+' ('+[...map.get(dk)].join(', ')+')').join(' · ')}</div>`;
+  s+=_dayCopyBar(recs,'_ndbCopy');
+  s+=`</div>`;
+  return s;
+}
+
 function _buildConsecStreakWidget(inline){
   const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const states_list=['DC','DE','FL','GA','GE','LA','MD','MI','OH','PA','VA'];
@@ -6482,6 +6498,7 @@ function _buildConsecStreakWidget(inline){
   const hotYmSorted=Object.entries(hotYmCount).sort((a,b)=>b[1]-a[1]);
   window._hotYmDatesMap=hotYmDatesMap;
 
+  const _nextDkMap=new Map();
   let html=inline?'':'<div style="background:#fff;border-radius:12px;border:1.5px solid var(--g3);padding:14px 16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);">';
   if(!inline){
     html+=`<div style="margin-bottom:10px;"><div style="font-weight:700;font-size:.88rem;color:var(--g9);">🔁 Consecutive Historical Date Tracker</div>`;
@@ -6515,6 +6532,7 @@ function _buildConsecStreakWidget(inline){
     html+=`</div></div>`;
   }
 
+  html+='%%NEXTBAR%%';
   html+=`<div style="display:flex;flex-direction:column;gap:10px;">`;
 
   stateData.forEach(d=>{
@@ -6588,6 +6606,7 @@ function _buildConsecStreakWidget(inline){
         const histNextDk=_nd.getUTCFullYear()+'-'+String(_nd.getUTCMonth()+1).padStart(2,'0')+'-'+String(_nd.getUTCDate()).padStart(2,'0');
         const histNextExists=ALL.some(r=>r.dk===histNextDk);
         if(histNextExists){
+          (_nextDkMap.get(histNextDk)||_nextDkMap.set(histNextDk,new Set()).get(histNextDk)).add(st);
           const histNextLabel=mn[_nd.getUTCMonth()]+' '+_nd.getUTCDate()+' '+_nd.getUTCFullYear();
           row+=`<span style="cursor:pointer;color:var(--b5);font-size:.7rem;text-decoration:underline;margin-left:4px;" onclick="cmod();_consecNextDay('${histNextDk}','${st}')">${_bwd?'📅 ← '+histNextLabel:'📅 '+histNextLabel+' →'}</span>`;
         }
@@ -6761,6 +6780,7 @@ function _buildConsecStreakWidget(inline){
     html+=`</div></div>`;
   }
 
+  html=html.replace('%%NEXTBAR%%',_nextDatesBar(_nextDkMap));
   if(!inline) html+=`</div>`;
   return html;
 }
@@ -6780,6 +6800,36 @@ function _copyConsecNextDay(btn){
     setTimeout(()=>{btn.textContent='📋 Copy All';},1500);
   });
 }
+// Copy bar for a day popup: All, each pattern type (S/D/DD/T/TD/Q/Qu) and anagram dupes
+function _dayCopyBar(recs,store){
+  store=store||'_dayCopy';
+  const pm={Singles:'S',Doubles:'D',DD:'DD',Triples:'T',TD:'TD',Quads:'Q',Qu:'Qu'};
+  const pbg={Qu:'#dbeafe',Q:'#fee2e2',TD:'#ede9fe',T:'#fce7f3',DD:'#fef9c3',D:'#dcfce7',S:'#f3f4f6'};
+  const pco={Qu:'#1e40af',Q:'#991b1b',TD:'#5b21b6',T:'#9d174d',DD:'#854d0e',D:'#166534',S:'#374151'};
+  const cnt={};recs.forEach(r=>{cnt[r.sorted]=(cnt[r.sorted]||0)+1;});
+  const dupes=recs.filter(r=>cnt[r.sorted]>=2);
+  const groups=Object.keys(cnt).filter(s=>cnt[s]>=2).length;
+  window[store]={All:recs.map(r=>r.number).join(' '),Dupes:dupes.map(r=>r.number).join(' ')};
+  let s=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">`;
+  s+=`<button onclick="_copyToClipboard(window[\'${store}\'].All,this)" style="padding:2px 9px;font-size:.68rem;font-weight:700;background:var(--g1);color:var(--g7);border:1.5px solid var(--g4);border-radius:5px;cursor:pointer;">📋 All (${recs.length})</button>`;
+  ['S','D','DD','T','TD','Q','Qu'].forEach(p=>{
+    const list=recs.filter(r=>(pm[_getRepeatKey(r.sorted)]||'')===p);
+    if(!list.length) return;
+    window[store][p]=list.map(r=>r.number).join(' ');
+    s+=`<button onclick="_copyToClipboard(window[\'${store}\']['${p}'],this)" style="padding:2px 9px;font-size:.68rem;font-weight:700;background:${pbg[p]};color:${pco[p]};border:1.5px solid ${pco[p]};border-radius:5px;cursor:pointer;">📋 ${p} (${list.length})</button>`;
+  });
+  if(dupes.length){
+    s+=`<button onclick="_copyToClipboard(window[\'${store}\'].Dupes,this)" title="Every draw whose digits (in any order) appear 2+ times in this day" style="padding:2px 9px;font-size:.68rem;font-weight:700;background:#ede9fe;color:#5b21b6;border:1.5px solid #7c3aed;border-radius:5px;cursor:pointer;">📋 All Dupes (${dupes.length} · ${groups} group${groups!==1?'s':''})</button>`;
+  } else {
+    s+=`<span style="font-size:.66rem;color:var(--g5);">No anagram dupes this day</span>`;
+  }
+  s+=`</div>`;
+  return s;
+}
+function _rowCopyBtn(num){
+  return `<button onclick="event.stopPropagation();_copyToClipboard('${num}',this)" title="Copy ${num}" style="margin-left:auto;padding:1px 7px;font-size:.66rem;font-weight:700;background:var(--b0);color:var(--b6);border:1px solid var(--b3);border-radius:4px;cursor:pointer;white-space:nowrap;">📋</button>`;
+}
+
 function _consecNextDay(dk, st){
   const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const p=dk.split('-');
@@ -6796,16 +6846,15 @@ function _consecNextDay(dk, st){
     return;
   }
 
-  window._consecNextDayNums=dayDraws.map(r=>r.number).join(' ');
-  const copyBtn=`<button onclick="_copyToClipboard(window._consecNextDayNums,this)" style="background:var(--b5);color:#fff;border:none;border-radius:6px;padding:4px 12px;font-size:.75rem;cursor:pointer;font-weight:600;">📋 Copy</button>`;
-  let h=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">`;
+  let h=`<div style="margin-bottom:8px;">`;
   h+=`<div style="font-size:.75rem;color:var(--g5);"><strong>${dayDraws.length}</strong> draws on ${dayLabel} <span style="color:var(--g4);font-size:.68rem;">(historical next day after streak)</span></div>`;
-  h+=copyBtn+`</div>`;
+  h+=`</div>`;
+  h+=_dayCopyBar(dayDraws);
   h+=`<div style="border:1px solid var(--g2);border-radius:8px;overflow:hidden;">`;
   dayDraws.forEach((r,i)=>{
     const bdr=i<dayDraws.length-1?'border-bottom:1px solid var(--g1);':'';
     const highlight=r.state===st?'background:#fffbeb;':'';
-    h+=`<div class="mr" style="${bdr}${highlight}"><span class="st">${r.state}</span><span style="color:var(--g5);font-size:.75rem">${r.dateStr||r.dk}</span><span class="${r.draw==='midday'?'dm':'de'}">${r.draw}</span><span class="nr" style="cursor:pointer" onclick="showNumModal('${r.sorted}')">${r.number}</span><span class="ns">(${r.sorted})</span><span class="sb">${r.sum}</span>${_repBadge(r.number)}</div>`;
+    h+=`<div class="mr" style="${bdr}${highlight}"><span class="st">${r.state}</span><span style="color:var(--g5);font-size:.75rem">${r.dateStr||r.dk}</span><span class="${r.draw==='midday'?'dm':'de'}">${r.draw}</span><span class="nr" style="cursor:pointer" onclick="showNumModal('${r.sorted}')">${r.number}</span><span class="ns">(${r.sorted})</span><span class="sb">${r.sum}</span>${_repBadge(r.number)}${_rowCopyBtn(r.number)}</div>`;
   });
   h+=`</div>`;
   omod('Historical Next Day — '+dayLabel, h);
