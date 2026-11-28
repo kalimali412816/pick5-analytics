@@ -3789,7 +3789,7 @@ tr:hover td{background:var(--b0);}
 </main>
 
 <!-- Data file: bump ?v=N every time you update lottolens-data.js to force browsers to fetch the new version -->
-<script src="lottolens-data.js?v=681"></script>
+<script src="lottolens-data.js?v=683"></script>
 <script>
 
 // ================================================================
@@ -5667,14 +5667,35 @@ function _poShowNextDay(histDk, nextDk){
   h+=`<span style="background:var(--g1);border:1px solid var(--g3);border-radius:5px;padding:2px 8px;font-size:.72rem;">${patStr}</span>`;
   if(suppressed.length) h+=`<span style="background:#fef2f2;border:1px solid #fca5a5;border-radius:5px;padding:2px 8px;font-size:.72rem;color:#dc2626;font-weight:700;">❄️ suppressed: ${suppressed.join(',')}</span>`;
   if(elevated.length) h+=`<span style="background:#eff6ff;border:1px solid var(--b4);border-radius:5px;padding:2px 8px;font-size:.72rem;color:var(--b7);font-weight:700;">🔥 elevated: ${elevated.join(',')}</span>`;
-  window._poNextNums=nextRecs.map(r=>r.number).join(' ');
-  h+=`<button onclick="_copyToClipboard(window._poNextNums,this)" style="background:var(--b5);color:#fff;border:none;border-radius:5px;padding:2px 10px;font-size:.72rem;cursor:pointer;font-weight:600;margin-left:auto;">📋 Copy</button>`;
+  h+=`</div>`;
+  // Copy buttons: All, each pattern type, and anagram dupes
+  const _pm={Singles:'S',Doubles:'D',DD:'DD',Triples:'T',TD:'TD',Quads:'Q',Qu:'Qu'};
+  const _pbg={Qu:'#dbeafe',Q:'#fee2e2',TD:'#ede9fe',T:'#fce7f3',DD:'#fef9c3',D:'#dcfce7',S:'#f3f4f6'};
+  const _pco={Qu:'#1e40af',Q:'#991b1b',TD:'#5b21b6',T:'#9d174d',DD:'#854d0e',D:'#166534',S:'#374151'};
+  const _sortedCnt={};
+  nextRecs.forEach(r=>{_sortedCnt[r.sorted]=(_sortedCnt[r.sorted]||0)+1;});
+  const _dupeRecs=nextRecs.filter(r=>_sortedCnt[r.sorted]>=2);
+  const _dupeGroups=Object.keys(_sortedCnt).filter(s=>_sortedCnt[s]>=2).length;
+  window._poNextCopy={All:nextRecs.map(r=>r.number).join(' '),Dupes:_dupeRecs.map(r=>r.number).join(' ')};
+  h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center;">`;
+  h+=`<button onclick="_copyToClipboard(window._poNextCopy.All,this)" style="padding:2px 9px;font-size:.68rem;font-weight:700;background:var(--g1);color:var(--g7);border:1.5px solid var(--g4);border-radius:5px;cursor:pointer;">📋 All (${nextRecs.length})</button>`;
+  ['S','D','DD','T','TD','Q','Qu'].forEach(p=>{
+    const list=nextRecs.filter(r=>(_pm[_getRepeatKey(r.sorted)]||'')===p);
+    if(!list.length) return;
+    window._poNextCopy[p]=list.map(r=>r.number).join(' ');
+    h+=`<button onclick="_copyToClipboard(window._poNextCopy['${p}'],this)" style="padding:2px 9px;font-size:.68rem;font-weight:700;background:${_pbg[p]};color:${_pco[p]};border:1.5px solid ${_pco[p]};border-radius:5px;cursor:pointer;">📋 ${p} (${list.length})</button>`;
+  });
+  if(_dupeRecs.length){
+    h+=`<button onclick="_copyToClipboard(window._poNextCopy.Dupes,this)" title="Every draw whose digits (in any order) appear 2+ times in this day" style="padding:2px 9px;font-size:.68rem;font-weight:700;background:#ede9fe;color:#5b21b6;border:1.5px solid #7c3aed;border-radius:5px;cursor:pointer;">📋 All Dupes (${_dupeRecs.length} · ${_dupeGroups} group${_dupeGroups!==1?'s':''})</button>`;
+  } else {
+    h+=`<span style="font-size:.66rem;color:var(--g5);">No anagram dupes this day</span>`;
+  }
   h+=`</div>`;
 
   h+=`<div style="border:1px solid var(--g2);border-radius:8px;overflow:hidden;">`;
   nextRecs.forEach((r,i)=>{
     const bdr=i<nextRecs.length-1?'border-bottom:1px solid var(--g1);':'';
-    h+=`<div class="mr" style="${bdr}"><span class="st">${r.state}</span><span style="color:var(--g5);font-size:.75rem">${r.dateStr}</span><span class="${r.draw==='midday'?'dm':'de'}">${r.draw}</span><span class="nr" style="cursor:pointer" onclick="showNumModal('${r.sorted}')">${r.number}</span><span class="ns">(${r.sorted})</span><span class="sb">${r.sum}</span>${_repBadge(r.number)}</div>`;
+    h+=`<div class="mr" style="${bdr}"><span class="st">${r.state}</span><span style="color:var(--g5);font-size:.75rem">${r.dateStr}</span><span class="${r.draw==='midday'?'dm':'de'}">${r.draw}</span><span class="nr" style="cursor:pointer" onclick="showNumModal('${r.sorted}')">${r.number}</span><span class="ns">(${r.sorted})</span><span class="sb">${r.sum}</span>${_repBadge(r.number)}<button onclick="event.stopPropagation();_copyToClipboard('${r.number}',this)" title="Copy ${r.number}" style="margin-left:auto;padding:1px 7px;font-size:.66rem;font-weight:700;background:var(--b0);color:var(--b6);border:1px solid var(--b3);border-radius:4px;cursor:pointer;white-space:nowrap;">📋</button></div>`;
   });
   h+=`</div>`;
   omod('Next Day: '+nextLabel, h);
