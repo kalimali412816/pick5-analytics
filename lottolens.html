@@ -1353,7 +1353,8 @@ tr:hover td{background:var(--b0);}
           style="width:100px;padding:3px 8px;border:1px solid rgba(255,255,255,.3);border-radius:5px;font-size:.75rem;background:rgba(255,255,255,.15);color:#fff;font-family:DM Mono,monospace;" />
         <input id="psSumF" type="text" placeholder="Sum e.g. 17,21" oninput="_renderPosSearchDeb()"
           style="width:120px;padding:4px 8px;border:1px solid rgba(255,255,255,.3);border-radius:5px;font-size:.75rem;background:rgba(255,255,255,.15);color:#fff;font-family:'DM Sans',sans-serif;" />
-        <button id="psCopyAllHC" onclick="if(window._psHCAll)_copyToClipboard(window._psHCAll,this)" title="Copies every Hasn't Come number currently shown, based on the filters selected" style="padding:3px 10px;font-size:.72rem;font-weight:700;background:#7c3aed;border:1px solid #a78bfa;color:#fff;border-radius:5px;cursor:pointer;white-space:nowrap;">📋 Copy All Hasn't Come</button>
+        <button id="psCopyAllHC" onclick="if(window._psHCAll)_copyToClipboard(window._psHCAll,this)" title="Copies the Hasn't Come numbers shown under the Top 4-Digit Positions, based on the filters selected" style="padding:3px 10px;font-size:.72rem;font-weight:700;background:#7c3aed;border:1px solid #a78bfa;color:#fff;border-radius:5px;cursor:pointer;white-space:nowrap;">📋 Copy Top-4 Hasn't Come</button>
+        <button id="psCopyRemixHC" onclick="if(window._psHCRemix)_copyToClipboard(window._psHCRemix,this)" title="Copies the Hasn't Come numbers from the Remix sections (Rare Patterns + Singles & Doubles), based on the filters selected" style="padding:3px 10px;font-size:.72rem;font-weight:700;background:#d97706;border:1px solid #fbbf24;color:#fff;border-radius:5px;cursor:pointer;white-space:nowrap;">📋 Copy Remix Hasn't Come</button>
       </div>
     </div>
     <div style="padding:16px;border-bottom:1px solid var(--g2);">
@@ -3789,7 +3790,7 @@ tr:hover td{background:var(--b0);}
 </main>
 
 <!-- Data file: bump ?v=N every time you update lottolens-data.js to force browsers to fetch the new version -->
-<script src="lottolens-data.js?v=692"></script>
+<script src="lottolens-data.js?v=694"></script>
 <script>
 
 // ================================================================
@@ -24851,14 +24852,19 @@ function _renderPosSearch(){
     if(_psAbcPatGlobal.length===5&&getAbcPat(number)!==_psAbcPatGlobal)return false;
     return true;
   };
+  const _psHCRemixSet=new Set();
   const _psUpdateHCBtn=function(){
     const arr=[..._psHCSet].sort();
     window._psHCAll=arr.join(' ');
     const b=document.getElementById('psCopyAllHC');
-    if(b)b.textContent="📋 Copy All Hasn't Come ("+arr.length+")";
+    if(b)b.textContent="📋 Copy Top-4 Hasn't Come ("+arr.length+")";
+    const arr2=[..._psHCRemixSet].sort();
+    window._psHCRemix=arr2.join(' ');
+    const b2=document.getElementById('psCopyRemixHC');
+    if(b2)b2.textContent="📋 Copy Remix Hasn't Come ("+arr2.length+")";
   };
-  rareList.forEach(function(e){if(_psKeepHC(e[1].number,e[1].type))_psHCSet.add(e[1].number);});
-  commonList.forEach(function(e){if(_psKeepHC(e[1].number,e[1].type))_psHCSet.add(e[1].number);});
+  rareList.forEach(function(e){if(_psKeepHC(e[1].number,e[1].type))_psHCRemixSet.add(e[1].number);});
+  commonList.forEach(function(e){if(_psKeepHC(e[1].number,e[1].type))_psHCRemixSet.add(e[1].number);});
   _psUpdateHCBtn();
 
   if(filledCount===0){
