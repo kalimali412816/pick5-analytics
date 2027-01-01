@@ -420,7 +420,7 @@ tr:hover td{background:var(--b0);}
     </select></div>
   <div class="fg"><label>Month</label>
     <div class="msf-wrap" id="moF-wrap">
-      <div class="msf-btn" id="moF-btn" onclick="toggleMSF('moF')">Dec 2026 <span class="msf-badge" id="moF-badge" style="display:none"></span> <span style="font-size:.7rem">▾</span></div>
+      <div class="msf-btn" id="moF-btn" onclick="toggleMSF('moF')">Jan 2027 <span class="msf-badge" id="moF-badge" style="display:none"></span> <span style="font-size:.7rem">▾</span></div>
       <div class="msf-drop" id="moF-drop">
         <div class="msf-item"><label style="font-weight:600;"><input type="checkbox" id="moF-ALL" onchange="msfToggleAll('moF',this)">All History</label></div>
         <div class="msf-acts" style="border-top:none;margin-top:0;padding-bottom:0;">
@@ -438,8 +438,10 @@ tr:hover td{background:var(--b0);}
               style="background:var(--g1);border:1.5px solid var(--g3);border-radius:5px;padding:4px 6px;font-size:.68rem;cursor:pointer;">✕</button>
           </div>
         </div>
+        <div class="msf-hdr" style="display:flex;align-items:center;justify-content:space-between;padding-right:10px;">2027 <button class="msf-yr" onclick="msfSelectYear('moF',2027,['2027-01'])" title="Select all 2027">2027</button></div>
+        <div class="msf-item"><label><input type="checkbox" class="moF-cb" value="2027-01" onchange="msfChange('moF')" checked>Jan 2027</label></div>
         <div class="msf-hdr" style="display:flex;align-items:center;justify-content:space-between;padding-right:10px;">2026 <button class="msf-yr" onclick="msfSelectYear('moF',2026,['2026-12','2026-11','2026-10','2026-09','2026-08','2026-07','2026-06','2026-05','2026-04','2026-03','2026-02','2026-01'])" title="Select all 2026">2026</button></div>
-        <div class="msf-item"><label><input type="checkbox" class="moF-cb" value="2026-12" onchange="msfChange('moF')" checked>Dec 2026</label></div>
+        <div class="msf-item"><label><input type="checkbox" class="moF-cb" value="2026-12" onchange="msfChange('moF')">Dec 2026</label></div>
         <div class="msf-item"><label><input type="checkbox" class="moF-cb" value="2026-11" onchange="msfChange('moF')">Nov 2026</label></div>
         <div class="msf-item"><label><input type="checkbox" class="moF-cb" value="2026-10" onchange="msfChange('moF')">Oct 2026</label></div>
         <div class="msf-item"><label><input type="checkbox" class="moF-cb" value="2026-09" onchange="msfChange('moF')">Sep 2026</label></div>
@@ -1425,6 +1427,7 @@ tr:hover td{background:var(--b0);}
         <div class="ach" onclick="tog('acc-yr')"><span>📅 Year</span><span id="acc-yr-ar">▶</span></div>
         <div class="acb" id="acc-yr">
           <button class="tb2 ac-btn active" onclick="setTY('ALL',this)">All</button>
+          <button class="tb2 ac-btn" onclick="setTY('2027',this)">2027</button>
           <button class="tb2 ac-btn" onclick="setTY('2026',this)">2026</button>
           <button class="tb2 ac-btn" onclick="setTY('2025',this)">2025</button>
           <button class="tb2 ac-btn" onclick="setTY('2024',this)">2024</button>
@@ -1463,6 +1466,7 @@ tr:hover td{background:var(--b0);}
           <button class="tb2" onclick="setTM('2026-10',this)">Oct</button>
           <button class="tb2" onclick="setTM('2026-11',this)">Nov</button>
           <button class="tb2" onclick="setTM('2026-12',this)">Dec</button>
+          <button class="tb2" onclick="setTM('2027-01',this)">Jan '27</button>
           <button class="tb2" onclick="setTM('2026-08',this)">Aug</button>
           <button class="tb2" onclick="setTM('2026-07',this)">Jul</button>
           <button class="tb2" onclick="setTM('2026-06',this)">Jun</button>
@@ -1699,10 +1703,12 @@ tr:hover td{background:var(--b0);}
         </select>
         <!-- Month multi-select -->
         <div class="msf-wrap" id="mlyM-wrap">
-          <div class="msf-btn" id="mlyM-btn" onclick="toggleMSF('mlyM')" style="min-width:90px;font-size:.75rem;">Dec 2026 <span class="msf-badge" id="mlyM-badge" style="display:none"></span> <span style="font-size:.7rem">▾</span></div>
+          <div class="msf-btn" id="mlyM-btn" onclick="toggleMSF('mlyM')" style="min-width:90px;font-size:.75rem;">Jan 2027 <span class="msf-badge" id="mlyM-badge" style="display:none"></span> <span style="font-size:.7rem">▾</span></div>
           <div class="msf-drop" id="mlyM-drop" style="max-height:300px;">
+          <div class="msf-hdr" style="display:flex;align-items:center;justify-content:space-between;padding-right:6px;">2027 <button class="msf-yr" onclick="msfSelectYear('mlyM',2027,['2027-01'])" title="Select all 2027">2027</button></div>
+          <div class="msf-item"><label><input type="checkbox" class="mlyM-cb" value="2027-01" onchange="msfChange('mlyM')" checked>Jan 2027</label></div>
           <div class="msf-hdr" style="display:flex;align-items:center;justify-content:space-between;padding-right:6px;">2026 <button class="msf-yr" onclick="msfSelectYear('mlyM',2026,['2026-12','2026-11','2026-10','2026-09','2026-08','2026-07','2026-06','2026-05','2026-04','2026-03','2026-02','2026-01'])" title="Select all 2026">2026</button></div>
-          <div class="msf-item"><label><input type="checkbox" class="mlyM-cb" value="2026-12" onchange="msfChange('mlyM')" checked>Dec 2026</label></div>
+          <div class="msf-item"><label><input type="checkbox" class="mlyM-cb" value="2026-12" onchange="msfChange('mlyM')">Dec 2026</label></div>
           <div class="msf-item"><label><input type="checkbox" class="mlyM-cb" value="2026-11" onchange="msfChange('mlyM')">Nov 2026</label></div>
           <div class="msf-item"><label><input type="checkbox" class="mlyM-cb" value="2026-10" onchange="msfChange('mlyM')">Oct 2026</label></div>
           <div class="msf-item"><label><input type="checkbox" class="mlyM-cb" value="2026-09" onchange="msfChange('mlyM')">Sep 2026</label></div>
@@ -2285,7 +2291,7 @@ tr:hover td{background:var(--b0);}
       <h3>🎯 Triple Digit Hot Days</h3>
       <div style="display:flex;gap:6px;align-items:center;">
         <select id="tripleScope" onchange="_renderTripleHotDays()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;">
-          <option value="2026">2026</option>
+          <option value="2027">2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
           <option value="2024">2024</option>
           <option value="2023">2023</option>
@@ -2566,7 +2572,7 @@ tr:hover td{background:var(--b0);}
       </div>
       <div style="display:flex;gap:6px;align-items:center;">
         <select id="sdcrYearSelect" onchange="_sdcrSetScope(this.value)" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:4px 8px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.74rem;cursor:pointer;">
-          <option value="2026">2026</option>
+          <option value="2027">2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
           <option value="2024">2024</option>
           <option value="2023">2023</option>
@@ -2637,6 +2643,8 @@ tr:hover td{background:var(--b0);}
           <div class="msf-btn" id="palM-btn" onclick="toggleMSF('palM')" style="min-width:90px;font-size:.75rem;">All Time <span class="msf-badge" id="palM-badge" style="display:none"></span> <span style="font-size:.7rem">▾</span></div>
           <div class="msf-drop" id="palM-drop" style="max-height:300px;overflow-y:auto;">
             <div class="msf-item"><label style="font-weight:600;"><input type="checkbox" id="palM-ALL" onchange="msfToggleAll('palM',this)" checked>All Time</label></div>
+            <div class="msf-hdr" style="display:flex;align-items:center;justify-content:space-between;padding-right:6px;">2027 <button class="msf-yr" onclick="msfSelectYear('palM',2027,['2027-01'])" title="Select all 2027">2027</button></div>
+            <div class="msf-item"><label><input type="checkbox" class="palM-cb" value="2027-01" onchange="msfChange('palM')">Jan 2027</label></div>
             <div class="msf-hdr" style="display:flex;align-items:center;justify-content:space-between;padding-right:6px;">2026 <button class="msf-yr" onclick="msfSelectYear('palM',2026,['2026-12','2026-11','2026-10','2026-09','2026-08','2026-07','2026-06','2026-05','2026-04','2026-03','2026-02','2026-01'])">2026</button></div>
             <div class="msf-item"><label><input type="checkbox" class="palM-cb" value="2026-12" onchange="msfChange('palM')">Dec 2026</label></div>
             <div class="msf-item"><label><input type="checkbox" class="palM-cb" value="2026-11" onchange="msfChange('palM')">Nov 2026</label></div>
@@ -2755,8 +2763,10 @@ tr:hover td{background:var(--b0);}
         <div class="msf-wrap" id="ftM-wrap">
           <div class="msf-btn" id="ftM-btn" onclick="toggleMSF('ftM')" style="min-width:100px;font-size:.75rem;">All Months <span class="msf-badge" id="ftM-badge" style="display:none"></span> <span style="font-size:.7rem">▾</span></div>
           <div class="msf-drop" id="ftM-drop" style="max-height:260px;min-width:180px;">
+          <div class="msf-hdr" style="display:flex;align-items:center;justify-content:space-between;padding-right:6px;">2027 <button class="msf-yr" onclick="msfSelectYear('ftM',2027,['2027-01'])" title="Select all 2027">2027</button></div>
+          <div class="msf-item"><label><input type="checkbox" class="ftM-cb" value="2027-01" onchange="msfChange('ftM')" checked>Jan 2027</label></div>
           <div class="msf-hdr" style="display:flex;align-items:center;justify-content:space-between;padding-right:6px;">2026 <button class="msf-yr" onclick="msfSelectYear('ftM',2026,['2026-12','2026-11','2026-10','2026-09','2026-08','2026-07','2026-06','2026-05','2026-04','2026-03','2026-02','2026-01'])" title="Select all 2026">2026</button></div>
-          <div class="msf-item"><label><input type="checkbox" class="ftM-cb" value="2026-12" onchange="msfChange('ftM')" checked>Dec 2026</label></div>
+          <div class="msf-item"><label><input type="checkbox" class="ftM-cb" value="2026-12" onchange="msfChange('ftM')">Dec 2026</label></div>
           <div class="msf-item"><label><input type="checkbox" class="ftM-cb" value="2026-11" onchange="msfChange('ftM')">Nov 2026</label></div>
           <div class="msf-item"><label><input type="checkbox" class="ftM-cb" value="2026-10" onchange="msfChange('ftM')" checked>Oct 2026</label></div>
           <div class="msf-item"><label><input type="checkbox" class="ftM-cb" value="2026-09" onchange="msfChange('ftM')" checked>Sep 2026</label></div>
@@ -3278,7 +3288,7 @@ tr:hover td{background:var(--b0);}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <select id="prScope" onchange="_renderPosRepeat()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-size:.75rem;">
-          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option><option value="2026" selected>2026</option>
           <option value="2025">2025</option>
           <option value="2024">2024</option>
           <option value="2023">2023</option>
@@ -3370,7 +3380,7 @@ tr:hover td{background:var(--b0);}
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <select id="pcScope" onchange="_renderPosConverge()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-size:.75rem;">
           <option value="ALL">All Time</option>
-          <option value="2026" selected>2026</option>
+          <option value="2027">2027</option><option value="2026" selected>2026</option>
           <option value="2025">2025</option>
           <option value="2024">2024</option>
           <option value="2023">2023</option>
@@ -3440,7 +3450,7 @@ tr:hover td{background:var(--b0);}
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <select id="sdpYear" onchange="_renderSameDayPerm()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;">
-          <option value="2026">2026</option>
+          <option value="2027">2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
           <option value="all">All Years</option>
         </select>
@@ -3455,7 +3465,7 @@ tr:hover td{background:var(--b0);}
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <select id="sdp4Year" onchange="_renderSDP4()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;">
-          <option value="2026">2026</option>
+          <option value="2027">2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
           <option value="all">All Years</option>
         </select>
@@ -3471,7 +3481,7 @@ tr:hover td{background:var(--b0);}
       </div>
       <div style="display:flex;gap:8px;align-items:center;">
         <select id="sdp3Year" onchange="_renderSDP3()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;">
-          <option value="2026">2026</option>
+          <option value="2027">2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
           <option value="all">All Years</option>
         </select>
@@ -3512,7 +3522,7 @@ tr:hover td{background:var(--b0);}
       <div style="display:flex;gap:8px;align-items:center;">
         <select id="sdpPairsYear" onchange="_renderPosPairs()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;">
           <option value="all">All Years</option>
-          <option value="2026">2026</option>
+          <option value="2027">2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
         </select>
       </div>
@@ -3575,7 +3585,7 @@ tr:hover td{background:var(--b0);}
           <label style="font-size:.68rem;font-weight:700;color:var(--g6);text-transform:uppercase;">Filter Scope (hit counts)</label>
           <select id="pfScope" onchange="_renderPosFilter()" style="padding:6px 10px;border:1.5px solid var(--g3);border-radius:7px;font-size:.8rem;color:var(--g8);background:#fff;">
             <option value="ALL">All Time</option>
-            <option value="2026">2026</option>
+            <option value="2027">2027</option><option value="2026">2026</option>
             <option value="2025">2025</option>
             <option value="2024">2024</option>
             <option value="2023">2023</option>
@@ -3625,7 +3635,7 @@ tr:hover td{background:var(--b0);}
             <label style="font-size:.68rem;color:var(--g5);">Year</label>
             <select id="pfYear" onchange="_renderPosFilter()" style="padding:6px 10px;border:1.5px solid var(--g3);border-radius:7px;font-size:.8rem;color:var(--g8);background:#fff;">
               <option value="">Any</option>
-              <option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option>
+              <option value="2027">2027</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option>
               <option value="2023">2023</option><option value="2022">2022</option><option value="2021">2021</option>
               <option value="2020">2020</option><option value="2019">2019</option><option value="2018">2018</option>
               <option value="2017">2017</option><option value="2016">2016</option><option value="2015">2015</option>
@@ -3663,7 +3673,7 @@ tr:hover td{background:var(--b0);}
         </select>
         <select id="ptripScope" onchange="_renderPosTrips()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;">
           <option value="ALL">All Time</option>
-          <option value="2026">2026</option>
+          <option value="2027">2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
           <option value="2024">2024</option>
           <option value="2023">2023</option>
@@ -3795,7 +3805,7 @@ tr:hover td{background:var(--b0);}
 </main>
 
 <!-- Data file: bump ?v=N every time you update lottolens-data.js to force browsers to fetch the new version -->
-<script src="lottolens-data.js?v=732"></script>
+<script src="lottolens-data.js?v=733"></script>
 <script>
 
 // ================================================================
@@ -4280,7 +4290,8 @@ function _hdShowExpDelta(expDelta,title){
 // ================================================================
 // MULTI-SELECT FILTER HELPERS
 // ================================================================
-const _msfState = {stF: new Set(), moF: new Set(['2026-12']), dayF: new Set(), mlyS: new Set(), mlyM: new Set(['2026-12']), mlyD: new Set(), ftM: new Set(), ftD: new Set(), palS: new Set(), palM: new Set()};
+const _LATEST_YM=(()=>{let ym='';for(const s in RD)for(const m in RD[s].data)if(m>ym)ym=m;return ym||'2026-12';})();
+const _msfState = {stF: new Set(), moF: new Set([_LATEST_YM]), dayF: new Set(), mlyS: new Set(), mlyM: new Set([_LATEST_YM]), mlyD: new Set(), ftM: new Set(), ftD: new Set(), palS: new Set(), palM: new Set()};
 
 // ── Month filter search ──────────────────────────────────────────
 function _mofSearch(query){
