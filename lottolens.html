@@ -2732,10 +2732,11 @@ tr:hover td{background:var(--b0);}
 <div id="panel-quadtracker" class="panel">
   <div class="card">
     <div class="ch" style="display:flex;align-items:center;justify-content:space-between;">
-      <h3>🤑 2026 Quad Tracker</h3>
+      <h3>🤑 Quad Tracker</h3>
+      <select id="qtYearSel" onchange="_qtSetYear(this.value)" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;"></select>
       <div style="position:relative;display:inline-block;"><span id="quadInfoBtn" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:.7rem;font-weight:700;cursor:pointer;" onclick="var t=document.getElementById('quadInfoTip');t.style.display=t.style.display==='block'?'none':'block'">i</span><div id="quadInfoTip" style="display:none;position:absolute;top:24px;right:0;z-index:600;background:#fff;border:1.5px solid var(--g3);border-radius:10px;padding:12px 14px;width:260px;box-shadow:0 4px 16px rgba(0,0,0,.15);font-size:.75rem;color:var(--g7);line-height:1.6;"><div style="font-weight:700;margin-bottom:7px;color:var(--g9);">🤑 2026 Quad Tracker</div><div>Tracks all Quad (4-of-a-kind) draws in 2026 and their opposites. Day tiles show historical draws matching 2026 quads or their opposites on that calendar day.</div><div style="margin-top:6px;">★ = a 2026 quad or opposite was drawn on this calendar day. Tap a tile to see all matches.</div></div></div>
         </div>
-      <div style="font-size:.75rem;color:rgba(255,255,255,.8);margin-top:4px;">Historical draws matching 2026 quads or their opposites, by calendar day
+      <div style="font-size:.75rem;color:rgba(255,255,255,.8);margin-top:4px;">Historical draws matching the selected year's quads, triple-doubles or their opposites, by calendar day
         <div style="position:relative;display:inline-block;"><span id="dcStreakInfoBtn" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.25);color:#fff;font-size:.7rem;font-weight:700;cursor:pointer;" onclick="var t=document.getElementById('dcStreakInfoTip');t.style.display=t.style.display==='block'?'none':'block'">i</span><div id="dcStreakInfoTip" style="display:none;position:absolute;top:24px;right:0;z-index:600;background:#fff;border:1.5px solid var(--g3);border-radius:10px;padding:12px 14px;width:260px;box-shadow:0 4px 16px rgba(0,0,0,.15);font-size:.75rem;color:var(--g7);line-height:1.6;"><div style="font-weight:700;margin-bottom:7px;color:var(--g9);">🏛️ DC Singles Streak</div><div>Deep analysis of DC's historic consecutive singles streak. Tracks digit frequency, carry-over rates, sum patterns, consecutive runs, and ABCDE sorted patterns.</div><div style="margin-top:6px;">🧲 Sticky = likely to carry · 💨 Volatile = likely to drop · Hit 🔄 Refresh after each new DC draw.</div></div></div></div>
     </div>
     <div id="quadTrackerContent" style="padding:16px;"></div>
@@ -3288,7 +3289,7 @@ tr:hover td{background:var(--b0);}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <select id="prScope" onchange="_renderPosRepeat()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-size:.75rem;">
-          <option value="2027">2027</option><option value="2026" selected>2026</option>
+          <option value="2027" selected>2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
           <option value="2024">2024</option>
           <option value="2023">2023</option>
@@ -3380,7 +3381,7 @@ tr:hover td{background:var(--b0);}
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
         <select id="pcScope" onchange="_renderPosConverge()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-size:.75rem;">
           <option value="ALL">All Time</option>
-          <option value="2027">2027</option><option value="2026" selected>2026</option>
+          <option value="2027" selected>2027</option><option value="2026">2026</option>
           <option value="2025">2025</option>
           <option value="2024">2024</option>
           <option value="2023">2023</option>
@@ -3805,7 +3806,7 @@ tr:hover td{background:var(--b0);}
 </main>
 
 <!-- Data file: bump ?v=N every time you update lottolens-data.js to force browsers to fetch the new version -->
-<script src="lottolens-data.js?v=733"></script>
+<script src="lottolens-data.js?v=734"></script>
 <script>
 
 // ================================================================
@@ -4291,6 +4292,7 @@ function _hdShowExpDelta(expDelta,title){
 // MULTI-SELECT FILTER HELPERS
 // ================================================================
 const _LATEST_YM=(()=>{let ym='';for(const s in RD)for(const m in RD[s].data)if(m>ym)ym=m;return ym||'2026-12';})();
+const CUR_YS=(()=>{let y='';for(const s in RD)for(const m in RD[s].data)if(m.slice(0,4)>y)y=m.slice(0,4);return y||'2026';})();const CUR_Y=+CUR_YS;
 const _msfState = {stF: new Set(), moF: new Set([_LATEST_YM]), dayF: new Set(), mlyS: new Set(), mlyM: new Set([_LATEST_YM]), mlyD: new Set(), ftM: new Set(), ftD: new Set(), palS: new Set(), palM: new Set()};
 
 // ── Month filter search ──────────────────────────────────────────
@@ -11718,7 +11720,7 @@ function renderCur(){
   else if(curTab==='digitdrought')_renderDigitDrought();
   else if(curTab==='statefingerprint')_renderStateFingerprint();
   else if(curTab==='crossstate')_renderCrossState();
-  else if(curTab==='sameDayRepeat')_sdcrSetScope('2026');
+  else if(curTab==='sameDayRepeat')_sdcrSetScope(CUR_YS);
   else if(curTab==='unseenSingles')_renderUnseenSingles();
   else if(curTab==='gap')renderGap();
 }
@@ -16799,7 +16801,7 @@ function _buildDashboard(el){
 
   // Check which days of week still missing in 2026 for each pattern
   const _dowNames=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-  const _2026Draws=ALL.filter(r=>r.ym.startsWith('2026'));
+  const _2026Draws=ALL.filter(r=>r.ym.startsWith(CUR_YS));
   const _palDows=new Set(_2026Draws.filter(r=>_isPalinAlert(r.number)).map(r=>r.dow));
   const _tdDows=new Set(_2026Draws.filter(r=>_getPatAlert(r.sorted)==='TD').map(r=>r.dow));
   const _qDows=new Set(_2026Draws.filter(r=>_getPatAlert(r.sorted)==='Q').map(r=>r.dow));
@@ -16844,7 +16846,7 @@ function _buildDashboard(el){
       html+=`<div style="background:${a.bg};border:2px solid ${a.border};border-radius:12px;padding:12px 16px;display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;">`;
       html+=`<div style="font-size:1.5rem;">${a.emoji}</div>`;
       html+=`<div style="flex:1;">`;
-      html+=`<div style="font-weight:700;font-size:.85rem;color:${a.col};">⚠️ No 2026 ${a.label} on: <strong>${a.missing.join(', ')}</strong></div>`;
+      html+=`<div style="font-weight:700;font-size:.85rem;color:${a.col};">⚠️ No ${CUR_YS} ${a.label} on: <strong>${a.missing.join(', ')}</strong></div>`;
       html+=`<div style="font-size:.74rem;color:${a.col};margin-top:3px;">${a.detail}</div>`;
       html+=`</div>`;
       html+=`</div>`;
@@ -16874,7 +16876,7 @@ function _buildDashboard(el){
   }
   if(_missingTriple.length){
     html+=`<div style="background:#fff1f2;border:2px solid #fda4af;border-radius:12px;padding:12px 16px;margin-bottom:18px;">`;
-    html+=`<div style="font-weight:700;font-size:.82rem;color:#be123c;margin-bottom:8px;">❌ Missing Triple + Day Combos in 2026 (${_missingTriple.length}/70 remaining)</div>`;
+    html+=`<div style="font-weight:700;font-size:.82rem;color:#be123c;margin-bottom:8px;">❌ Missing Triple + Day Combos in ${CUR_YS} (${_missingTriple.length}/70 remaining)</div>`;
     html+=`<div style="display:flex;flex-wrap:wrap;gap:4px;">`;
     _missingTriple.forEach(({digit,dow})=>{
       // Highlight if today's dow matches missing
@@ -16890,7 +16892,7 @@ function _buildDashboard(el){
   }
 
 
-  const _dowPatDraws=ALL.filter(r=>r.ym.startsWith('2026'));
+  const _dowPatDraws=ALL.filter(r=>r.ym.startsWith(CUR_YS));
   const _dowPatMap={DD:{},T:{},TD:{},Q:{}};
   const _dowTotals={};
   // JS dow: 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat
@@ -16911,7 +16913,7 @@ function _buildDashboard(el){
   };
 
   html+=`<div style="background:var(--g0);border:1.5px solid var(--g2);border-radius:12px;padding:14px 16px;margin-bottom:18px;">`;
-  html+=`<div style="font-size:.72rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">📅 2026 Pattern Hot Days — DD · T · TD · Q</div>`;
+  html+=`<div style="font-size:.72rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:12px;">📅 ${CUR_YS} Pattern Hot Days — DD · T · TD · Q</div>`;
   html+=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">`;
 
   Object.entries(_dowPatMap).forEach(([pat,counts])=>{
@@ -19157,7 +19159,7 @@ function _renderDCStreak(){
     const border=isLast?'var(--b5)':consec?'#7c3aed':'var(--g3)';
     h+=`<div style="background:${bg};border:1.5px solid ${border};border-radius:7px;padding:4px 8px;font-size:.72rem;cursor:pointer;" onclick="showNumModal('${r.number}')">`;
     h+=`<span style="font-family:DM Mono,monospace;font-weight:700;color:${col};">${r.number}</span>`;
-    h+=`<span style="font-size:.6rem;color:${isLast?'rgba(255,255,255,.7)':'var(--g5)'};margin-left:4px;">${r.dateStr.replace(', 2026','').replace(', 202','')} ${r.draw==='midday'?'M':'E'}</span>`;
+    h+=`<span style="font-size:.6rem;color:${isLast?'rgba(255,255,255,.7)':'var(--g5)'};margin-left:4px;">${r.dateStr.replace(', '+CUR_YS,'').replace(', 202','')} ${r.draw==='midday'?'M':'E'}</span>`;
     h+=`</div>`;
   });
   h+=`</div>`;
@@ -19880,7 +19882,7 @@ function _renderPalindromes(){
     const key=`${r.number}|${r.state}|${r.ym}`;
     if(daySeen.has(key))return;daySeen.add(key);
     dayCount[r.day]=(dayCount[r.day]||0)+1;
-    if(r.ym.startsWith('2026'))dayThisYear[r.day]=true;
+    if(r.ym.startsWith(CUR_YS))dayThisYear[r.day]=true;
   });
 
   const stateCounts={};
@@ -19892,7 +19894,7 @@ function _renderPalindromes(){
   const isFiltered=palStates.size>0||palMonths.size>0||palDraw!=='ALL';
 
   // ── 2026 YTD State Banner ──────────────────────────────────────
-  const curYearStr=new Date().getFullYear().toString();
+  const curYearStr=CUR_YS;
   const palins2026=ALL.filter(r=>isPalin(r.number)&&r.ym.startsWith(curYearStr));
   const stateOrder=['DC','DE','FL','GA','GE','LA','MD','MI','OH','PA','VA'];
   const stateNames={GA:'Georgia',FL:'Florida',DE:'Delaware',MD:'Maryland',LA:'Louisiana',OH:'Ohio',PA:'Pennsylvania',VA:'Virginia',DC:'D.C.',GE:'Germany',MI:'Michigan'};
@@ -19959,7 +19961,7 @@ function _renderPalindromes(){
   [{label:'Palindromes',val:palins.length,col:'var(--b7)'},
    {label:'Rate',val:rate+'%',col:'var(--b7)'},
    {label:'Hottest State',val:topSt?`${topSt[0]} (${topSt[1]}x)`:'—',col:'#065f46'},
-   {label:'2026 So Far',val:palins.filter(r=>r.ym.startsWith('2026')).length,col:'#7c3aed'},
+   {label:CUR_YS+' So Far',val:palins.filter(r=>r.ym.startsWith(CUR_YS)).length,col:'#7c3aed'},
   ].forEach(({label,val,col})=>{
     h+=`<div style="background:var(--g0);border:1.5px solid var(--g2);border-radius:10px;padding:12px 14px;">`;
     h+=`<div style="font-size:.65rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">${label}</div>`;
@@ -20002,7 +20004,7 @@ function _renderPalindromes(){
     h+=`</div>`;
   }
   h+=`</div>`;
-  h+=`<div style="font-size:.65rem;color:var(--g5);margin-bottom:20px;">★ = palindrome drawn on this calendar day in 2026</div>`;
+  h+=`<div style="font-size:.65rem;color:var(--g5);margin-bottom:20px;">★ = palindrome drawn on this calendar day in ${CUR_YS}</div>`;
 
   // Recent palindromes
   const recent=palins.slice(0,20);
@@ -20014,7 +20016,7 @@ function _renderPalindromes(){
   h+=`</div>`;
   h+=`<div style="display:flex;flex-wrap:wrap;gap:5px;">`;
   recent.forEach(r=>{
-    const is2026=r.ym.startsWith('2026');
+    const is2026=r.ym.startsWith(CUR_YS);
     h+=`<div style="background:${is2026?'#f0fdf4':'#fff'};border:1.5px solid ${is2026?'#065f46':'var(--g3)'};border-radius:8px;padding:6px 10px;cursor:pointer;" onclick="showNumModal('${r.sorted}')">`;
     h+=`<div style="font-family:DM Mono,monospace;font-weight:700;font-size:.85rem;">${r.number}</div>`;
     h+=`<div style="font-size:.6rem;color:var(--g5);margin-top:2px;"><span class="st" style="font-size:.58rem;">${r.state}</span> ${r.dateStr}</div>`;
@@ -20050,7 +20052,7 @@ function _showPalinDayModal(day){
   window._palinDayNums=deduped.map(r=>r.number).join(' ');
   let h=`<button onclick="_copyToClipboard(window._palinDayNums,this)" style="background:#065f46;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:.76rem;cursor:pointer;font-weight:600;margin-bottom:14px;">📋 Copy All (${deduped.length})</button>`;
   deduped.forEach(r=>{
-    const is2026=r.ym.startsWith('2026');
+    const is2026=r.ym.startsWith(CUR_YS);
     const cnt=numCount[r.number]||1;
     const cntBadge=cnt>1?`<span style="font-size:.65rem;font-weight:700;background:#fee2e2;color:#991b1b;border-radius:4px;padding:1px 6px;margin-left:4px;">x${cnt}</span>`:'';
     h+=`<div style="background:${is2026?'#f0fdf4':'var(--g0)'};border:1.5px solid ${is2026?'#065f46':'var(--g2)'};border-radius:8px;padding:9px 12px;margin-bottom:7px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">`;
@@ -20065,17 +20067,30 @@ function _showPalinDayModal(day){
 }
 // ========== END PALINDROME TRACKER ==========
 
-const _QT_QUADS=[
-  {q:'26666',opp:'22226',state:'GA',date:'Mar 12, 2026'},
-  {q:'05555',opp:'00005',state:'GA',date:'Apr 4, 2026'},
-  {q:'02222',opp:'00002',state:'FL',date:'Jan 24, 2026'},
-  {q:'11118',opp:'18888',state:'FL',date:'Mar 7, 2026'},
-  {q:'13333',opp:'11113',state:'MD',date:'Mar 24, 2026'},
-  {q:'00001',opp:'01111',state:'PA',date:'Mar 23, 2026'},
-  {q:'11112',opp:'12222',state:'DC',date:'Mar 4, 2026'},
-  {q:'56666',opp:'55556',state:'GE',date:'Mar 10, 2026'},
-  {q:'09999',opp:'00009',state:'DE',date:'Apr 11, 2026'},
-];
+let _QT_YEAR=CUR_Y;
+const _QT_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function _qtAsc(s){return s.split('').sort().join('');}
+function _qtCounts(n){const c={};for(const d of n)c[d]=(c[d]||0)+1;return c;}
+function _qtEvents(y){
+  const Q=[],T=[];
+  ALL.forEach(r=>{
+    if(+r.ym.slice(0,4)!==y)return;
+    const c=_qtCounts(r.sorted),v=Object.values(c).sort((a,b)=>b-a);
+    const date=_QT_MON[+r.ym.slice(5)-1]+' '+r.day+', '+r.ym.slice(0,4),k=r.ym+'-'+String(r.day).padStart(2,'0');
+    if(v[0]===4){const qd=Object.keys(c).find(d=>c[d]===4),o=Object.keys(c).find(d=>c[d]===1);
+      Q.push({q:r.sorted,opp:_qtAsc(o.repeat(4)+qd),state:r.state,date,k});}
+    else if(v[0]===3&&v[1]===2){const t=Object.keys(c).find(d=>c[d]===3),d2=Object.keys(c).find(d=>c[d]===2);
+      T.push({q:r.sorted,opp:_qtAsc(d2.repeat(3)+t.repeat(2)),state:r.state,date,k});}
+  });
+  const byDate=(a,b)=>a.k.localeCompare(b.k);Q.sort(byDate);T.sort(byDate);
+  const cnt={};T.forEach(x=>cnt[x.q]=(cnt[x.q]||0)+1);T.forEach(x=>x.cnt=cnt[x.q]);
+  return {Q,T};
+}
+const _qtEvCache={};
+function _qtEv(y){const key=y+'|'+ALL.length;if(!_qtEvCache[key])_qtEvCache[key]=_qtEvents(y);return _qtEvCache[key];}
+function _qtQuadsFor(y){return _qtEv(y).Q;}
+function _qtTdFor(y){return _qtEv(y).T;}
+function _qtSetYear(v){_QT_YEAR=+v;_renderQuadTracker();}
 
 function _qtPerms(s){
   if(s.length<=1)return new Set([s]);
@@ -20086,7 +20101,7 @@ function _qtPerms(s){
 
 function _qtBuildLookup(){
   const lookup={};
-  _QT_QUADS.forEach(({q,opp})=>{
+  _qtQuadsFor(_QT_YEAR).forEach(({q,opp})=>{
     _qtPerms(q).forEach(p=>{if(!lookup[p])lookup[p]={type:'QUAD',quad:q};});
     _qtPerms(opp).forEach(p=>{if(!lookup[p])lookup[p]={type:'OPP',quad:q};});
   });
@@ -20094,29 +20109,7 @@ function _qtBuildLookup(){
 }
 
 function _showTdDayModal(day){
-  const _TD_2026=[
-    {q:'22777',opp:'22277',state:'GA',date:'Jan 1, 2026',cnt:1},
-    {q:'44555',opp:'44455',state:'PA',date:'Jan 1, 2026',cnt:1},
-    {q:'00555',opp:'00055',state:'DC',date:'Jan 5, 2026',cnt:3},
-    {q:'11666',opp:'11166',state:'OH',date:'Jan 12, 2026',cnt:1},
-    {q:'22888',opp:'22288',state:'PA',date:'Jan 12, 2026',cnt:1},
-    {q:'00555',opp:'00055',state:'VA',date:'Jan 22, 2026',cnt:3},
-    {q:'22244',opp:'22444',state:'DC',date:'Feb 3, 2026',cnt:1},
-    {q:'55566',opp:'55666',state:'FL',date:'Feb 18, 2026',cnt:1},
-    {q:'55577',opp:'55777',state:'VA',date:'Feb 18, 2026',cnt:1},
-    {q:'00888',opp:'00088',state:'DC',date:'Feb 18, 2026',cnt:1},
-    {q:'00099',opp:'00999',state:'GE',date:'Feb 27, 2026',cnt:1},
-    {q:'22299',opp:'22999',state:'VA',date:'Mar 9, 2026',cnt:2},
-    {q:'22299',opp:'22999',state:'DC',date:'Mar 19, 2026',cnt:2},
-    {q:'33344',opp:'33444',state:'VA',date:'Mar 29, 2026',cnt:1},
-    {q:'00555',opp:'00055',state:'MD',date:'Mar 30, 2026',cnt:3},
-    {q:'66677',opp:'66777',state:'OH',date:'Apr 3, 2026',cnt:1},
-    {q:'22233',opp:'22333',state:'GE',date:'Apr 7, 2026',cnt:1},
-    {q:'00077',opp:'00777',state:'LA',date:'Apr 8, 2026',cnt:1},
-    {q:'00111',opp:'00011',state:'MD',date:'Apr 9, 2026',cnt:1},
-    {q:'66888',opp:'66688',state:'GA',date:'Apr 13, 2026',cnt:1},
-    {q:'22444',opp:'22244',state:'OH',date:'Apr 13, 2026',cnt:1},
-  ];
+  const _TD_2026=_qtTdFor(_QT_YEAR);
   const tdLookup={};
   _TD_2026.forEach(({q,opp})=>{
     _qtPerms(q).forEach(p=>{if(!tdLookup[p])tdLookup[p]={type:'TD',quad:q};});
@@ -20128,7 +20121,7 @@ function _showTdDayModal(day){
     const match=tdLookup[r.number];if(!match)return;
     const k=`${r.number}|${r.state}|${r.ym}`;if(seen.has(k))return;seen.add(k);
     const year=+r.ym.slice(0,4);
-    hits.push({num:r.number,state:r.state,dateStr:r.dateStr,type:match.type,quad:match.quad,is2026:year===2026});
+    hits.push({num:r.number,state:r.state,dateStr:r.dateStr,type:match.type,quad:match.quad,is2026:year===_QT_YEAR});
   });
   hits.sort((a,b)=>b.is2026-a.is2026);
   if(!hits.length){omod(`🎯 TD Day ${day}`,'<div class="es">No matches.</div>');return;}
@@ -20163,7 +20156,7 @@ function _showQuadDayModal(day){
     const match=lookup[r.number];if(!match)return;
     const k=`${r.number}|${r.state}|${r.ym}`;if(seen.has(k))return;seen.add(k);
     const year=+r.ym.slice(0,4);
-    hits.push({num:r.number,state:r.state,dateStr:r.dateStr,type:match.type,quad:match.quad,is2026:year===2026});
+    hits.push({num:r.number,state:r.state,dateStr:r.dateStr,type:match.type,quad:match.quad,is2026:year===_QT_YEAR});
   });
   hits.sort((a,b)=>b.is2026-a.is2026);
   if(!hits.length){omod(`🤑 Day ${day}`,'<div class="es">No matches.</div>');return;}
@@ -20172,7 +20165,7 @@ function _showQuadDayModal(day){
   let h=`<button onclick="_copyToClipboard(window._qdModalNums,this)" style="background:#065f46;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:.76rem;cursor:pointer;font-weight:600;margin-bottom:14px;">📋 Copy All (${hits.length})</button>`;
   hits.forEach(hit=>{
     const isQuad=hit.type==='QUAD';
-    const qInfo=_QT_QUADS.find(q=>q.q===hit.quad);
+    const qInfo=_qtQuadsFor(_QT_YEAR).find(q=>q.q===hit.quad);
     const borderCol=hit.is2026?'#065f46':isQuad?'var(--b4)':'#9333ea';
     const bg=hit.is2026?'#f0fdf4':'var(--g0)';
     const labelCol=isQuad?'color:#065f46':'color:#9333ea';
@@ -20193,6 +20186,8 @@ function _showQuadDayModal(day){
 function _renderQuadTracker(){
   const container=document.getElementById('quadTrackerContent');
   if(!container)return;
+  const _qtSel=document.getElementById('qtYearSel');
+  if(_qtSel){const ys=[...new Set(ALL.map(r=>r.ym.slice(0,4)))].sort().reverse();_qtSel.innerHTML=ys.map(y=>'<option value="'+y+'"'+(+y===_QT_YEAR?' selected':'')+'>'+y+'</option>').join('');}
 
   const lookup=_qtBuildLookup();
 
@@ -20203,16 +20198,16 @@ function _renderQuadTracker(){
     const k=`${r.number}|${r.state}|${r.ym}`;if(seen.has(k))return;seen.add(k);
     const day=r.day;
     hitCount[day]=(hitCount[day]||0)+1;
-    if(+r.ym.slice(0,4)===2026)hasThisYear[day]=true;
+    if(+r.ym.slice(0,4)===_QT_YEAR)hasThisYear[day]=true;
   });
 
   let h='';
 
   // ── Section 1: Quads & Opposites ──
   h+=`<div style="margin-bottom:20px;">`;
-  h+=`<div style="font-size:.7rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">2026 Quads &amp; Opposites</div>`;
+  h+=`<div style="font-size:.7rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">${_QT_YEAR} Quads &amp; Opposites</div>`;
   h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;">`;
-  _QT_QUADS.forEach(({q,opp,state,date})=>{
+  _qtQuadsFor(_QT_YEAR).forEach(({q,opp,state,date})=>{
     h+=`<div style="display:flex;align-items:center;gap:8px;background:var(--b0);border:1.5px solid var(--b3);border-radius:8px;padding:8px 14px;white-space:nowrap;">`;
     h+=`<span style="font-family:DM Mono,monospace;font-weight:700;color:var(--b8);font-size:.82rem;">${q}</span>`;
     h+=`<span style="color:var(--g4);">↔</span>`;
@@ -20241,32 +20236,10 @@ function _renderQuadTracker(){
     h+=`</div>`;
   }
   h+=`</div>`;
-  h+=`<div style="font-size:.65rem;color:var(--g5);margin-top:10px;">★ = a 2026 quad or opposite drawn on this calendar day</div>`;
+  h+=`<div style="font-size:.65rem;color:var(--g5);margin-top:10px;">★ = a ${_QT_YEAR} quad or opposite drawn on this calendar day</div>`;
 
   // ── Section 3: TD tiles ──
-  const _TD_2026=[
-    {q:'22777',opp:'22277',state:'GA',date:'Jan 1, 2026',cnt:1},
-    {q:'44555',opp:'44455',state:'PA',date:'Jan 1, 2026',cnt:1},
-    {q:'00555',opp:'00055',state:'DC',date:'Jan 5, 2026',cnt:3},
-    {q:'11666',opp:'11166',state:'OH',date:'Jan 12, 2026',cnt:1},
-    {q:'22888',opp:'22288',state:'PA',date:'Jan 12, 2026',cnt:1},
-    {q:'00555',opp:'00055',state:'VA',date:'Jan 22, 2026',cnt:3},
-    {q:'22244',opp:'22444',state:'DC',date:'Feb 3, 2026',cnt:1},
-    {q:'55566',opp:'55666',state:'FL',date:'Feb 18, 2026',cnt:1},
-    {q:'55577',opp:'55777',state:'VA',date:'Feb 18, 2026',cnt:1},
-    {q:'00888',opp:'00088',state:'DC',date:'Feb 18, 2026',cnt:1},
-    {q:'00099',opp:'00999',state:'GE',date:'Feb 27, 2026',cnt:1},
-    {q:'22299',opp:'22999',state:'VA',date:'Mar 9, 2026',cnt:2},
-    {q:'22299',opp:'22999',state:'DC',date:'Mar 19, 2026',cnt:2},
-    {q:'33344',opp:'33444',state:'VA',date:'Mar 29, 2026',cnt:1},
-    {q:'00555',opp:'00055',state:'MD',date:'Mar 30, 2026',cnt:3},
-    {q:'66677',opp:'66777',state:'OH',date:'Apr 3, 2026',cnt:1},
-    {q:'22233',opp:'22333',state:'GE',date:'Apr 7, 2026',cnt:1},
-    {q:'00077',opp:'00777',state:'LA',date:'Apr 8, 2026',cnt:1},
-    {q:'00111',opp:'00011',state:'MD',date:'Apr 9, 2026',cnt:1},
-    {q:'66888',opp:'66688',state:'GA',date:'Apr 13, 2026',cnt:1},
-    {q:'22444',opp:'22244',state:'OH',date:'Apr 13, 2026',cnt:1},
-  ];
+  const _TD_2026=_qtTdFor(_QT_YEAR);
 
   // Build TD lookup
   const tdLookup={};
@@ -20282,13 +20255,13 @@ function _renderQuadTracker(){
     const k=`${r.number}|${r.state}|${r.ym}`;if(tdSeen.has(k))return;tdSeen.add(k);
     const day=r.day;
     tdHitCount[day]=(tdHitCount[day]||0)+1;
-    if(+r.ym.slice(0,4)===2026)tdHasThisYear[day]=true;
+    if(+r.ym.slice(0,4)===_QT_YEAR)tdHasThisYear[day]=true;
   });
 
   h+=`<div style="margin-top:28px;padding-top:20px;border-top:2px solid var(--g2);">`;
 
   // TD header strip
-  h+=`<div style="font-size:.7rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">2026 Triple-Doubles &amp; Opposites</div>`;
+  h+=`<div style="font-size:.7rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;">${_QT_YEAR} Triple-Doubles &amp; Opposites</div>`;
   h+=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:20px;">`;
   _TD_2026.forEach(({q,opp,state,date,cnt})=>{
     const cntBadge=cnt>1?`<span style="font-size:.6rem;font-weight:700;background:#fee2e2;color:#991b1b;border-radius:4px;padding:1px 5px;margin-left:4px;">${cnt}x</span>`:'';
@@ -20321,7 +20294,7 @@ function _renderQuadTracker(){
     h+=`</div>`;
   }
   h+=`</div>`;
-  h+=`<div style="font-size:.65rem;color:var(--g5);margin-top:10px;">★ = a 2026 TD or opposite drawn on this calendar day</div>`;
+  h+=`<div style="font-size:.65rem;color:var(--g5);margin-top:10px;">★ = a ${_QT_YEAR} TD or opposite drawn on this calendar day</div>`;
   h+=`</div>`;
 
   container.innerHTML=h;
@@ -22711,7 +22684,7 @@ function _renderSDP3(){
   const el=document.getElementById('sdp3Body');
   if(!el) return;
   el.innerHTML='<div style="color:var(--g5);font-size:.8rem;padding:12px 0;">Building...</div>';
-  const yrF=document.getElementById('sdp3Year')?.value||'2026';
+  const yrF=document.getElementById('sdp3Year')?.value||CUR_YS;
   const limitF=document.getElementById('sdp3Limit')?.value||'50';
 
   const draws=[];
@@ -22956,7 +22929,7 @@ function _renderSDP4(){
   if(!el) return;
   el.innerHTML='<div style="color:var(--g5);font-size:.8rem;padding:12px 0;">Building...</div>';
 
-  const yrF=document.getElementById('sdp4Year')?.value||'2026';
+  const yrF=document.getElementById('sdp4Year')?.value||CUR_YS;
 
   // Build all draws in scope
   const draws=[];
@@ -23407,7 +23380,7 @@ function renderPickMerge(){
 }
 
 function _renderSameDayPerm(){
-  const scope=document.getElementById('sdpYear')?.value||'2026';
+  const scope=document.getElementById('sdpYear')?.value||CUR_YS;
   const summary=document.getElementById('sdpSummary');
   const body=document.getElementById('sdpBody');
   if(!summary||!body) return;
@@ -26005,7 +25978,7 @@ function _showSdcrDay(day, scope){
   const allNums=[...new Set(d.hits.flatMap(r=>r.insts.map(i=>i.number)))].join(' ');
   window._sdcrModalNums=allNums;
   let h=`<button onclick="_copyToClipboard(window._sdcrModalNums,this)" style="background:#065f46;color:#fff;border:none;border-radius:6px;padding:5px 14px;font-size:.76rem;cursor:pointer;font-weight:600;margin-bottom:14px;">📋 Copy All Numbers</button>`;
-  h+=`<div style="font-size:.72rem;color:var(--g5);margin-bottom:12px;"><strong>${d.hits.length}</strong> 3-digit sequence${d.hits.length>1?'s':''} appeared on the <strong>${day}${ord(day)}</strong> in multiple months${scope==='2026'?' in 2026':''}.</div>`;
+  h+=`<div style="font-size:.72rem;color:var(--g5);margin-bottom:12px;"><strong>${d.hits.length}</strong> 3-digit sequence${d.hits.length>1?'s':''} appeared on the <strong>${day}${ord(day)}</strong> in multiple months${scope===CUR_YS?' in '+CUR_YS:''}.</div>`;
   d.hits.forEach(r=>{
     const stateCounts={};r.insts.forEach(i=>stateCounts[i.state]=(stateCounts[i.state]||0)+1);
     const sameState=Object.entries(stateCounts).find(([,c])=>c>=2);
@@ -26033,7 +26006,7 @@ function _showSdcrDay(day, scope){
 function _renderTripleHotDays(){
   const container=document.getElementById('tripleHotDaysContent');
   if(!container)return;
-  const scope=document.getElementById('tripleScope')?.value||'2026';
+  const scope=document.getElementById('tripleScope')?.value||CUR_YS;
   const _dowLabels={1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat',0:'Sun'};
   const _dowOrder=[1,2,3,4,5,6,0];
   const _dowShort={1:'Mo',2:'Tu',3:'We',4:'Th',5:'Fr',6:'Sa',0:'Su'};
@@ -26096,7 +26069,7 @@ function _renderTripleHotDays(){
   h+='</div>';
 
   // Missing combos section (2026 only)
-  if(scope==='2026'){
+  if(scope===CUR_YS){
     const missing=[];
     for(let digit=0;digit<=9;digit++){
       _dowOrder.forEach(d=>{
@@ -26105,7 +26078,7 @@ function _renderTripleHotDays(){
     }
     if(missing.length){
       h+=`<div style="margin-top:14px;background:#fff1f2;border:1.5px solid #fda4af;border-radius:10px;padding:12px 14px;">`;
-      h+=`<div style="font-size:.7rem;font-weight:700;color:#be123c;margin-bottom:8px;">❌ Missing Triple + Day Combos in 2026 (${missing.length} remaining)</div>`;
+      h+=`<div style="font-size:.7rem;font-weight:700;color:#be123c;margin-bottom:8px;">❌ Missing Triple + Day Combos in ${CUR_YS} (${missing.length} remaining)</div>`;
       h+=`<div style="display:flex;flex-wrap:wrap;gap:5px;">`;
       missing.forEach(({digit,dow})=>{
         h+=`<div style="background:#fff;border:1.5px solid #fda4af;border-radius:6px;padding:4px 9px;font-size:.72rem;font-weight:700;color:#be123c;font-family:DM Mono,monospace;">`;
@@ -26114,7 +26087,7 @@ function _renderTripleHotDays(){
       });
       h+=`</div></div>`;
     } else {
-      h+=`<div style="margin-top:14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 14px;font-size:.75rem;font-weight:700;color:#065f46;">✅ All triple + day combos covered in 2026!</div>`;
+      h+=`<div style="margin-top:14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:10px 14px;font-size:.75rem;font-weight:700;color:#065f46;">✅ All triple + day combos covered in ${CUR_YS}!</div>`;
     }
   }
 
@@ -26127,7 +26100,7 @@ function _showTripleHotDay(digit,dow){
   const recs=(data.records||{})[dow]||[];
   if(!recs.length){omod('🎲','<div class="es">No matches.</div>');return;}
   const _dowFull={1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday',0:'Sunday'};
-  const scope=window._thdScope==='2026'?'2026':'All-time';
+  const scope=window._thdScope===CUR_YS?CUR_YS:'All-time';
 
   // Sort newest first
   const sorted=[...recs].sort((a,b)=>b.dk.localeCompare(a.dk)||(a.draw==='midday'?-1:1));
