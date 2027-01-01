@@ -1,0 +1,447 @@
+name: Update Pick 5 results
+
+# Checks lottery.net for MD OH GA DE DC FL MI PA VA LA (midday + evening) on a schedule.
+# Each draw is first checked at its own time (Eastern); anything not posted yet is retried
+# on the next run. Germany (GE) is NOT covered - paste it as usual.
+#
+# BOT_MODE (repo Settings > Secrets and variables > Actions > Variables):
+#   not set / dry : records what it sees in bot-results.json and compares with your data.
+#                   It does not touch lottolens-data.js.
+#   live          : adds results to lottolens-data.js by itself.
+#
+# Runs are listed twice (winter and summer UTC offsets) so daylight saving needs no edits;
+# the script only acts on draws whose Eastern time has passed, so the extra run is harmless.
+# GitHub may start scheduled runs several minutes late.
+on:
+  schedule:
+    - cron: '5 0 * * *'
+    - cron: '15 0 * * *'
+    - cron: '20 0 * * *'
+    - cron: '40 0 * * *'
+    - cron: '5 1 * * *'
+    - cron: '20 1 * * *'
+    - cron: '0 2 * * *'
+    - cron: '0 3 * * *'
+    - cron: '30 3 * * *'
+    - cron: '5 4 * * *'
+    - cron: '30 4 * * *'
+    - cron: '5 5 * * *'
+    - cron: '45 16 * * *'
+    - cron: '0 17 * * *'
+    - cron: '45 17 * * *'
+    - cron: '0 18 * * *'
+    - cron: '15 18 * * *'
+    - cron: '30 18 * * *'
+    - cron: '45 18 * * *'
+    - cron: '0 19 * * *'
+    - cron: '15 19 * * *'
+    - cron: '30 19 * * *'
+    - cron: '0 20 * * *'
+    - cron: '0 21 * * *'
+    - cron: '0 22 * * *'
+    - cron: '0 23 * * *'
+    - cron: '15 23 * * *'
+    - cron: '40 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-results
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      BOT_MODE: ${{ vars.BOT_MODE || 'dry' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refactor-split
+
+      - name: Write updater script
+        run: |
+          cat > "$RUNNER_TEMP/update_results.py" <<'PYEOF'
+          #!/usr/bin/env python3
+          """LottoLens results bot (lottery.net -> lottolens-data.js).
+
+          Covers 10 states (not GE): MD OH GA DE DC FL MI PA VA LA, midday + evening.
+          Each state/draw has a "due" time (Eastern). A run looks at yesterday and today and
+          tries every draw whose due time has passed and that is not captured yet, so a draw
+          that was not up at its own time is automatically retried on the next run.
+
+          MODE (env BOT_MODE):
+            dry  (default)  records what the pages say in bot-results.json and compares it with
+                            lottolens-data.js. Touches nothing else.
+            live            adds results to lottolens-data.js (and bumps ?v= in lottolens.html).
+
+          Exit code 1 (GitHub emails you) when something needs a human: unreadable page,
+          captcha/block, gap, month with no data block, mismatch vs data, or (final check,
+          00:xx ET) a draw from yesterday that never appeared.
+          """
+          import re, sys, os, json, time, argparse, datetime, urllib.request
+          from zoneinfo import ZoneInfo
+
+          ET = ZoneInfo("America/New_York")
+          SITE = "https://www.lottery.net"
+          STATES = ["GA", "FL", "DE", "MD", "LA", "OH", "PA", "VA", "DC", "GE", "MI"]
+
+          SRC = {
+              "MD": {"kind": "table", "mid": SITE + "/maryland/pick-5-midday/numbers/{y}",
+                     "eve": SITE + "/maryland/pick-5-evening/numbers/{y}"},
+              "OH": {"kind": "table", "mid": SITE + "/ohio/pick-5-midday/numbers/{y}",
+                     "eve": SITE + "/ohio/pick-5-evening/numbers/{y}"},
+              "GA": {"kind": "boxes", "page": SITE + "/georgia/five/numbers"},
+              "DE": {"kind": "boxes", "page": SITE + "/delaware/play-5/numbers"},
+              "DC": {"kind": "boxes", "page": SITE + "/district-of-columbia/dc-5/numbers"},
+              "FL": {"kind": "boxes", "page": SITE + "/florida/pick-5/numbers"},
+              "MI": {"kind": "boxes", "page": SITE + "/michigan/daily-5/numbers"},
+              "PA": {"kind": "boxes", "page": SITE + "/pennsylvania/pick-5/numbers"},
+              "VA": {"kind": "boxes", "page": SITE + "/virginia/pick-5/numbers"},
+              "LA": {"kind": "boxes", "page": SITE + "/louisiana/pick-5/numbers"},
+          }
+
+          # Eastern time (hour, minute) each draw is first checked.
+          DUE = {
+              "mid": {"OH": (12, 45), "GA": (12, 45), "MD": (12, 45), "MI": (13, 0),
+                      "PA": (13, 45), "FL": (13, 45), "VA": (14, 15), "DE": (14, 15), "DC": (14, 15)},
+              "eve": {"PA": (19, 15), "GA": (19, 15), "OH": (19, 40), "MI": (20, 5), "MD": (20, 5),
+                      "DC": (20, 20), "DE": (20, 20), "FL": (22, 0), "VA": (23, 30), "LA": (23, 30)},
+          }
+          MID_LABELS = {"Midday", "Day"}
+          EVE_LABELS = {"Evening", "Night"}
+          MONTHS = {m: i for i, m in enumerate(
+              ["January", "February", "March", "April", "May", "June", "July", "August",
+               "September", "October", "November", "December"], 1)}
+          DATE_RE = r"(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})"
+          PENDING = "bot-results.json"
+
+
+          def expected(s, d):
+              """False on days a state is known to have no draw (Christmas: DE, LA)."""
+              return not (d.month == 12 and d.day == 25 and s in ("DE", "LA"))
+
+
+          def slots(s):
+              return [k for k in ("mid", "eve") if s in DUE[k]]
+
+
+          # ---------------------------------------------------------------- fetching
+          class Blocked(Exception):
+              pass
+
+
+          _cache = {}
+          _last_fetch = [0.0]
+
+
+          def fetch(url):
+              if url in _cache:
+                  return _cache[url]
+              fx = os.environ.get("FIXTURE_DIR")
+              if fx:
+                  html = open(os.path.join(fx, re.sub(r"\W+", "_", url) + ".html"), encoding="utf-8").read()
+              else:
+                  wait = 2.5 - (time.time() - _last_fetch[0])
+                  if wait > 0:
+                      time.sleep(wait)
+                  req = urllib.request.Request(url, headers={
+                      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                      "Accept": "text/html,application/xhtml+xml"})
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      html = r.read().decode("utf-8", "replace")
+                  _last_fetch[0] = time.time()
+              if re.search(r"unusual traffic|verify you are human|Just a moment", html[:6000], re.I) and "resultDate" not in html and "pickArchive" not in html:
+                  raise Blocked("the site showed a bot-check page instead of results")
+              _cache[url] = html
+              return html
+
+
+          def balls(chunk):
+              m = re.search(r'<ul class="balls">(.*?)</ul>', chunk, re.S)
+              if not m:
+                  return None
+              d = re.findall(r"<li[^>]*>\s*(\d)\s*</li>", m.group(1))
+              return "".join(d[:5]) if len(d) >= 5 else None
+
+
+          def to_date(m):
+              return datetime.date(int(m.group(3)), MONTHS[m.group(1)], int(m.group(2)))
+
+
+          def parse_table(html):
+              """MD / OH: one row per date, one draw per row.  -> {date: number}"""
+              out = {}
+              for p in re.split(r'class="[^"]*pickArchive[^"]*">', html)[1:]:
+                  dm = re.search(DATE_RE, p[:200])
+                  n = balls(p) if dm else None
+                  if n:
+                      out[to_date(dm)] = n
+              return out
+
+
+          def parse_boxes(html, s):
+              """GA DE DC FL MI PA VA LA: date blocks holding one or two draws. -> {date: {slot: number}}"""
+              out = {}
+              for p in re.split(r'class="resultDate">', html)[1:]:
+                  dm = re.search(DATE_RE, p[:300])
+                  if not dm:
+                      continue
+                  d = to_date(dm)
+                  for ch in re.split(r'class="drawTime">', p)[1:]:
+                      lab = re.search(r"<strong>([^<]+)</strong>", ch[:500])
+                      n = balls(ch)
+                      if not n:
+                          continue
+                      if s == "LA":
+                          slot = "eve"
+                      elif lab and lab.group(1).strip() in MID_LABELS:
+                          slot = "mid"
+                      elif lab and lab.group(1).strip() in EVE_LABELS:
+                          slot = "eve"
+                      else:
+                          raise ValueError(f"{s}: unknown draw label {lab.group(1) if lab else None!r}")
+                      out.setdefault(d, {})[slot] = n
+              return out
+
+
+          def source_value(s, slot, d):
+              """Number the website shows for (state, draw, date), or None if not posted."""
+              cfg = SRC[s]
+              if cfg["kind"] == "table":
+                  res = parse_table(fetch(cfg[slot].format(y=d.year)))
+                  return res.get(d)
+              res = parse_boxes(fetch(cfg["page"]), s)
+              return res.get(d, {}).get(slot)
+
+
+          # ---------------------------------------------------------------- data file
+          def state_span(c, s):
+              i = c.index(f"{s}:{{name")
+              nxt = [c.find(f"\n  {t}:{{name", i + 5) for t in STATES]
+              nxt = [x for x in nxt if x > 0]
+              return i, (min(nxt) if nxt else len(c))
+
+
+          def state_days(c, s):
+              """{date: [numbers...]} for one state."""
+              i, end = state_span(c, s)
+              out = {}
+              for m in re.finditer(r'"(\d{4})-(\d{2})":\{(.*?)\}', c[i:end], re.S):
+                  y, mo, body = int(m.group(1)), int(m.group(2)), m.group(3)
+                  for dm in re.finditer(r"(?:^|,)\s*(\d+):\[([^\]]*)\]", body):
+                      out[datetime.date(y, mo, int(dm.group(1)))] = re.findall(r'"(\d{5})"', dm.group(2))
+              return out
+
+
+          def data_value(days, s, slot, d):
+              nums = days.get(d)
+              if not nums:
+                  return None
+              if s == "LA":
+                  return nums[0] if slot == "eve" else None
+              idx = 0 if slot == "mid" else 1
+              return nums[idx] if len(nums) > idx else None
+
+
+          def apply_to_data(c, s, slot, d, val, days):
+              """Insert one draw into the data text. Returns (new_text, status)."""
+              cur = data_value(days, s, slot, d)
+              if cur == val:
+                  return c, "same"
+              if cur is not None:
+                  return c, f"conflict (data has {cur})"
+              two = s != "LA"
+              if slot == "eve" and two and d not in days:
+                  return c, "wait"                       # evening needs its midday first
+              i, end = state_span(c, s)
+              ym = f"{d.year}-{d.month:02d}"
+              if f'"{ym}":{{' not in c[i:end]:
+                  return c, f"no data block for {ym} yet - needs a human (month rollover)"
+              j = c.index(f'"{ym}":{{', i)
+              k = c.index("}", j)
+              if d in days:                              # append evening to an existing midday
+                  seg = c[j:k + 1]
+                  new, n = re.subn(rf'(?<=[{{,]){d.day}:\["(\d{{5}})"\]', lambda m: m.group(0)[:-1] + f',"{val}"]', seg)
+                  if n != 1:
+                      return c, "could not find the day to append to"
+                  return c[:j] + new + c[k + 1:], "added"
+              # new day: the previous expected day must already be in the data
+              p = d - datetime.timedelta(days=1)
+              while not expected(s, p):
+                  p -= datetime.timedelta(days=1)
+              if p not in days and days:
+                  return c, f"gap: {p} is not in the data yet"
+              c = c[:k] + f',{d.day}:["{val}"]' + c[k:]
+              return c, "added"
+
+
+          # ---------------------------------------------------------------- main
+          def main():
+              ap = argparse.ArgumentParser()
+              ap.add_argument("--data", default="lottolens-data.js")
+              ap.add_argument("--html", default="lottolens.html")
+              ap.add_argument("--pending", default=PENDING)
+              a = ap.parse_args()
+              mode = os.environ.get("BOT_MODE", "dry").strip().lower()
+              if mode not in ("dry", "live"):
+                  mode = "dry"
+              fake = os.environ.get("FAKE_NOW")
+              now = (datetime.datetime.fromisoformat(fake).replace(tzinfo=ET) if fake
+                     else datetime.datetime.now(ET))
+              final = now.hour == 0
+              targets = [now.date() - datetime.timedelta(days=1), now.date()]
+
+              c = open(a.data, encoding="utf-8").read()
+              pend = json.load(open(a.pending)) if os.path.exists(a.pending) else {}
+              lines, problems, changed_data, changed_pend = [], [], False, False
+              blocked = False
+              days_cache = {s: state_days(c, s) for s in SRC}
+
+              def pget(d, s, slot):
+                  return pend.get(str(d), {}).get(s, {}).get(slot, {}).get("n")
+
+              def pset(d, s, slot, val):
+                  pend.setdefault(str(d), {}).setdefault(s, {})[slot] = {
+                      "n": val, "seen": now.strftime("%Y-%m-%d %H:%M ET")}
+
+              for d in targets:
+                  for s in SRC:
+                      for slot in slots(s):
+                          if not expected(s, d):
+                              continue
+                          h, m = DUE[slot][s]
+                          if now < datetime.datetime.combine(d, datetime.time(h, m), tzinfo=ET):
+                              continue
+                          days = days_cache[s]
+                          indata = data_value(days, s, slot, d)
+                          inpend = pget(d, s, slot)
+                          if mode == "dry":
+                              have = inpend
+                          else:
+                              have = indata
+                              if inpend and not indata:      # leftover from the report-only period
+                                  c, st = apply_to_data(c, s, slot, d, inpend, days)
+                                  if st == "added":
+                                      changed_data = True; days_cache[s] = state_days(c, s)
+                                      lines.append(f"ADDED {s} {d:%m-%d} {slot} {inpend} (from report-only period)")
+                                      indata = inpend
+                                  elif st.startswith("conflict") or st.startswith("gap") or st.startswith("no data"):
+                                      problems.append(f"{s} {d:%m-%d} {slot}: {st}")
+                              if inpend and indata and inpend != indata:
+                                  problems.append(f"{s} {d:%m-%d} {slot}: report-only result {inpend} differs from data {indata}")
+                              have = indata
+                          if have:
+                              if mode == "dry" and indata and indata != have:
+                                  problems.append(f"MISMATCH {s} {d:%m-%d} {slot}: bot saw {have}, data has {indata}")
+                              continue
+                          if blocked:
+                              continue
+                          try:
+                              val = source_value(s, slot, d)
+                          except Blocked as e:
+                              problems.append(f"BLOCKED: {e}. Stopped fetching for this run.")
+                              blocked = True
+                              continue
+                          except Exception as e:
+                              problems.append(f"{s} {slot}: could not read source ({e})")
+                              continue
+                          if not val:
+                              if final and d == targets[0]:
+                                  problems.append(f"STILL MISSING after final check: {s} {d:%m-%d} {slot}")
+                              else:
+                                  lines.append(f"not up yet: {s} {d:%m-%d} {slot}")
+                              continue
+                          if mode == "dry":
+                              pset(d, s, slot, val)
+                              changed_pend = True
+                              lines.append(f"RECORDED {s} {d:%m-%d} {slot} {val}")
+                              if indata and indata != val:
+                                  problems.append(f"MISMATCH {s} {d:%m-%d} {slot}: page says {val}, data has {indata}")
+                          else:
+                              c, st = apply_to_data(c, s, slot, d, val, days)
+                              if st == "added":
+                                  changed_data = True
+                                  days_cache[s] = state_days(c, s)
+                                  lines.append(f"ADDED {s} {d:%m-%d} {slot} {val}")
+                              elif st == "wait":
+                                  lines.append(f"waiting: {s} {d:%m-%d} evening needs its midday first")
+                              elif st != "same":
+                                  problems.append(f"{s} {d:%m-%d} {slot}: {st}")
+
+              # in dry mode, also compare everything recorded with what is in the data
+              if mode == "dry":
+                  for ds, per in pend.items():
+                      d = datetime.date.fromisoformat(ds)
+                      for s, sl in per.items():
+                          for slot, rec in sl.items():
+                              dv = data_value(days_cache[s], s, slot, d)
+                              if dv and dv != rec["n"]:
+                                  msg = f"MISMATCH {s} {d:%m-%d} {slot}: bot saw {rec['n']}, data has {dv}"
+                                  if msg not in problems:
+                                      problems.append(msg)
+
+              if changed_data:
+                  open(a.data, "w", encoding="utf-8").write(c)
+                  h = open(a.html, encoding="utf-8").read()
+                  mv = re.search(r"lottolens-data\.js\?v=(\d+)", h)
+                  if mv:
+                      h = h.replace(mv.group(0), f"lottolens-data.js?v={int(mv.group(1)) + 1}", 1)
+                      open(a.html, "w", encoding="utf-8").write(h)
+              if mode == "live" and pend:
+                  # drop report-only entries that are now safely in the data
+                  for ds in list(pend):
+                      d = datetime.date.fromisoformat(ds)
+                      for s in list(pend[ds]):
+                          for slot in list(pend[ds][s]):
+                              if data_value(days_cache[s], s, slot, d) == pend[ds][s][slot]["n"]:
+                                  del pend[ds][s][slot]; changed_pend = True
+                          if not pend[ds][s]:
+                              del pend[ds][s]
+                      if not pend[ds]:
+                          del pend[ds]
+                  changed_pend = True
+              if changed_pend:
+                  json.dump(pend, open(a.pending, "w"), indent=1, sort_keys=True)
+
+              head = f"Mode: {mode}   Time: {now:%Y-%m-%d %H:%M} ET{'  (final check)' if final else ''}"
+              report = [head] + lines + [f"PROBLEM {x}" for x in problems]
+              if not lines and not problems:
+                  report.append("Nothing due or nothing new.")
+              print("\n".join(report))
+              if os.environ.get("GITHUB_STEP_SUMMARY"):
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                      f.write("```\n" + "\n".join(report) + "\n```\n")
+              if os.environ.get("GITHUB_OUTPUT") and (changed_data or changed_pend):
+                  got = [x.split()[1] + " " + x.split()[2] + " " + x.split()[3] for x in lines if x.startswith(("RECORDED", "ADDED"))]
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                      f.write("changed=true\nsummary=" + (", ".join(got)[:150] or "update") + "\n")
+              sys.exit(1 if problems else 0)
+
+
+          if __name__ == "__main__":
+              main()
+          PYEOF
+
+      - name: Check results
+        id: upd
+        continue-on-error: true
+        run: python3 "$RUNNER_TEMP/update_results.py"
+
+      - name: Commit and push
+        if: steps.upd.outputs.changed == 'true'
+        run: |
+          git config user.name "lottolens-bot"
+          git config user.email "lottolens-bot@users.noreply.github.com"
+          git add -A -- bot-results.json lottolens-data.js lottolens.html
+          git commit -m "bot: ${{ steps.upd.outputs.summary }}" || exit 0
+          git pull --rebase origin refactor-split
+          git push origin HEAD:refactor-split
+
+      - name: Fail if anything needs attention
+        if: steps.upd.outcome == 'failure'
+        run: |
+          echo "The bot reported a problem - open the 'Check results' step to see it."
+          exit 1
