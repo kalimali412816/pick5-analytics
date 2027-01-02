@@ -815,7 +815,7 @@ tr:hover td{background:var(--b0);}
   <div class="tab" onclick="switchTab('famtracker',this)">🔢 1238x</div>
   <div class="tab" onclick="switchTab('quadtracker',this)">🤑 Quads</div>
   <div class="tab" onclick="switchTab('triplepatterns',this)">🎲 Triples</div>
-  <div class="tab" onclick="switchTab('dcstreak',this)">🏛️ DC Streak</div>
+  <div class="tab" onclick="switchTab('streakradar',this)">🚨 Streak Radar <span id="srBadge" style="display:none;background:#dc2626;color:#fff;border-radius:9px;padding:0 6px;font-size:.62rem;font-weight:800;margin-left:3px;"></span></div>
   <div class="tab" onclick="switchTab('palindrome',this)">🔁 Palindromes</div>
   <div class="tab" onclick="switchTab('quadpredictor',this)">🔮 Q/TD Predictor</div>
   <div class="tab" onclick="switchTab('straightcal',this)">🎯 Straight Calendar</div>
@@ -842,6 +842,7 @@ tr:hover td{background:var(--b0);}
 
 <!-- RESULTS -->
 <div id="panel-dashboard" class="panel">
+  <div id="srBanner"></div>
   <div id="dashContent" style="padding:0;"></div>
 </div>
 
@@ -2716,17 +2717,24 @@ tr:hover td{background:var(--b0);}
     <div id="palindromeContent" style="padding:16px;"></div>
   </div>
 </div>
-<div id="panel-dcstreak" class="panel">
+<div id="panel-streakradar" class="panel">
   <div class="card">
     <div class="ch" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
       <div>
-        <h3>🏛️ DC Singles Streak Analysis</h3>
-        </div>
-        <div style="font-size:.75rem;color:rgba(255,255,255,.8);margin-top:4px;">Live trend analysis + picks based on the active streak</div>
+        <h3>🚨 Streak Radar</h3>
+        <div style="font-size:.75rem;color:rgba(255,255,255,.8);margin-top:4px;">Runs of back-to-back draws that share a trait, in every state. Flags any run longer than a state's whole history should contain.</div>
       </div>
-      <button onclick="this.style.background='#065f46';this.style.borderColor='#065f46';this.textContent='✅ Refreshed';_renderDCStreak();setTimeout(()=>{this.style.background='rgba(255,255,255,.2)';this.style.borderColor='rgba(255,255,255,.4)';this.textContent='🔄 Refresh';},2000)" style="background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:7px;padding:5px 14px;font-size:.78rem;cursor:pointer;font-weight:600;transition:background .2s;">🔄 Refresh</button>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="srState" onchange="_renderStreakRadar()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;"></select>
+        <select id="srProp" onchange="_renderStreakRadar()" style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 8px;border-radius:5px;font-family:'DM Sans',sans-serif;font-size:.75rem;"></select>
+        <label style="font-size:.72rem;color:#fff;display:flex;align-items:center;gap:4px;"><input type="checkbox" id="srAll" onchange="_renderStreakRadar()"> Show all</label>
+      </div>
     </div>
-    <div id="dcStreakContent" style="padding:16px;"></div>
+    <div style="padding:16px;">
+      <div id="srTable"></div>
+      <div id="srDetail" style="margin-top:16px;"></div>
+      <div style="font-size:.68rem;color:var(--g5);margin-top:12px;">How to read it: <strong>Odds</strong> = how unlikely a run this long is starting from any draw. <strong>Expected in history</strong> = how many times a state's whole record should contain a run this long; under 1× is unusual. Click any row to follow that streak.</div>
+    </div>
   </div>
 </div>
 <div id="panel-quadtracker" class="panel">
@@ -3806,7 +3814,7 @@ tr:hover td{background:var(--b0);}
 </main>
 
 <!-- Data file: bump ?v=N every time you update lottolens-data.js to force browsers to fetch the new version -->
-<script src="lottolens-data.js?v=734"></script>
+<script src="lottolens-data.js?v=735"></script>
 <script>
 
 // ================================================================
@@ -11646,7 +11654,7 @@ function runRandGen(){
 // ================================================================
 // TAB/VIEW SWITCHING
 // ================================================================
-const TABS=['dashboard','results','frequency','freqAdvanced','hotcold','search','posSearch','posToday','delta','trends','monthly','smartgen','randgen','datesum','sumsall','totaldrawn','watchlist','backtest','patternorigin','digitsession','convergence','famtracker','quadtracker','triplepatterns','dcstreak','palindrome','quadpredictor','straightcal','digitdrought','statefingerprint','crossstate','sameDayRepeat','unseenSingles','tracker','permMatcher','posTrips','digitSearch','sameDayPerm','triplePredictor','nextDayIntel','posFilter','posConverge','posRepeat','pairsAlgo','quirks','calTrends'];
+const TABS=['dashboard','results','frequency','freqAdvanced','hotcold','search','posSearch','posToday','delta','trends','monthly','smartgen','randgen','datesum','sumsall','totaldrawn','watchlist','backtest','patternorigin','digitsession','convergence','famtracker','quadtracker','triplepatterns','streakradar','palindrome','quadpredictor','straightcal','digitdrought','statefingerprint','crossstate','sameDayRepeat','unseenSingles','tracker','permMatcher','posTrips','digitSearch','sameDayPerm','triplePredictor','nextDayIntel','posFilter','posConverge','posRepeat','pairsAlgo','quirks','calTrends'];
 
 function switchTab(tab,el){
   curTab=tab;
@@ -11696,7 +11704,7 @@ function renderCur(){
   else if(curTab==='pairsAlgo'){_renderPairsAlgo();}
   else if(curTab==='quirks'){_renderQuirks();}
   else if(curTab==='calTrends'){_renderCalTrends();}
-  else if(curTab==='dashboard'){renderDashboard();}
+  else if(curTab==='dashboard'){renderDashboard();_srUpdateBadge();}
   else if(curTab==='watchlist'){tabWatchRender();}
   else if(curTab==='tracker'){_renderTracker();}
   else if(curTab==='backtest'){btInit();}
@@ -11712,7 +11720,7 @@ function renderCur(){
   else if(curTab==='convergence')renderConvergence();
   else if(curTab==='famtracker')renderFamTracker();
   else if(curTab==='quadtracker')_renderQuadTracker();
-  else if(curTab==='dcstreak')_renderDCStreak();
+  else if(curTab==='streakradar')_renderStreakRadar();
   else if(curTab==='palindrome')_renderPalindromes();
   else if(curTab==='quadpredictor')_renderQuadTDPredictor();
   else if(curTab==='straightcal')_renderStraightCalendar();
@@ -19012,6 +19020,156 @@ function npResizeEnd(){
 }
 // ── End Floating Notepad ───────────────────────────────────────
 
+
+// ========== STREAK RADAR ==========
+// Watches every state for unusually long runs of consecutive draws that share a property
+// (all-different digits, repeated digits, pair types, odd/even, high/low sum).
+// "Expected in history" = how many runs at least this long a state's whole history should contain.
+const _SR_PROPS=[
+  {id:'single',g:'Digit pattern',lab:'Singles (5 different digits)',f:r=>new Set(r.number).size===5},
+  {id:'repeat',g:'Digit pattern',lab:'Has a repeated digit',f:r=>new Set(r.number).size<5},
+  {id:'pair1', g:'Pair types',   lab:'One pair only',f:r=>_srSig(r.number)==='2111'},
+  {id:'dd',    g:'Pair types',   lab:'Two pair (DD)',f:r=>_srSig(r.number)==='221'},
+  {id:'trip',  g:'Pair types',   lab:'Triple or better (T / TD / Q)',f:r=>+_srSig(r.number)[0]>=3},
+  {id:'oddh',  g:'Odd / even',   lab:'Odd-heavy (3+ odd digits)',f:r=>[...r.number].filter(d=>d%2).length>=3},
+  {id:'evenh', g:'Odd / even',   lab:'Even-heavy (3+ even digits)',f:r=>[...r.number].filter(d=>d%2).length<=2},
+  {id:'hisum', g:'High / low',   lab:'High sum (23 or more)',f:r=>r.sum>=23},
+  {id:'losum', g:'High / low',   lab:'Low sum (22 or less)',f:r=>r.sum<=22},
+];
+function _srSig(n){const c={};for(const d of n)c[d]=(c[d]||0)+1;return Object.values(c).sort((a,b)=>b-a).join('');}
+let _srCache=null,_srSel=null;
+function _srBuild(){
+  if(_srCache&&_srCache.n===ALL.length)return _srCache;
+  const by={};ALL.forEach(r=>{(by[r.state]=by[r.state]||[]).push(r);});
+  const series=[];
+  for(const s of Object.keys(by).sort()){
+    const rows=by[s].sort((a,b)=>a.dk<b.dk?-1:a.dk>b.dk?1:(a.draw==='midday'?-1:1));
+    const N=rows.length;if(N<50)continue;
+    for(const P of _SR_PROPS){
+      const flags=new Uint8Array(N);let hits=0;
+      for(let i=0;i<N;i++){if(P.f(rows[i])){flags[i]=1;hits++;}}
+      const p=hits/N;
+      let cur=0,best=0,bestEnd=-1;
+      for(let i=0;i<N;i++){if(flags[i]){cur++;if(cur>best){best=cur;bestEnd=i;}}else cur=0;}
+      let n=0;while(n<N&&flags[N-1-n])n++;
+      const E=n>0&&p>0&&p<1?N*(1-p)*Math.pow(p,n):null;
+      series.push({state:s,P,rows,flags,N,p,n,best,bestEnd,E,odds:n>0&&p>0?Math.pow(1/p,n):null});
+    }
+  }
+  _srCache={n:ALL.length,series};return _srCache;
+}
+function _srLevel(E){
+  if(E===null||E>=1)return {k:0,lab:'Normal',col:'#065f46',bg:'#f0fdf4',ico:'🟢'};
+  if(E>=0.01)return {k:1,lab:'Unusual',col:'#92400e',bg:'#fffbeb',ico:'🟡'};
+  if(E>=1e-6)return {k:2,lab:'Very unusual',col:'#c2410c',bg:'#fff7ed',ico:'🟠'};
+  return {k:3,lab:'Extreme',col:'#b91c1c',bg:'#fef2f2',ico:'🔴'};
+}
+function _srFmt(x){
+  if(x===null||x===undefined)return '—';
+  if(x>=1e9||(x>0&&x<1e-3))return x.toExponential(1).replace('e+','×10^').replace('e-','×10^-');
+  if(x>=100)return Math.round(x).toLocaleString();
+  if(x>=10)return x.toFixed(0);
+  return x.toPrecision(2);
+}
+function _srStart(S){const r=S.rows[S.N-S.n];return r.dateStr+(r.draw==='midday'?' mid':' eve');}
+function _srActive(){return _srBuild().series.filter(S=>S.n>0&&S.E!==null).sort((a,b)=>a.E-b.E);}
+function _srUnusual(){return _srActive().filter(S=>S.E<1);}
+function _srUpdateBadge(){
+  try{
+    const u=_srUnusual();
+    const b=document.getElementById('srBadge');
+    if(b){b.textContent=u.length?u.length:'';b.style.display=u.length?'inline-block':'none';}
+    const bn=document.getElementById('srBanner');
+    if(bn){
+      if(!u.length){bn.innerHTML='';return;}
+      const top=u.slice(0,3).map(S=>{const L=_srLevel(S.E);return `<span style="display:inline-block;margin:2px 10px 2px 0;">${L.ico} <strong>${S.state}</strong> ${S.P.lab}: <strong>${S.n} in a row</strong> (1 in ${_srFmt(S.odds)})</span>`;}).join('');
+      bn.innerHTML=`<div style="background:#fef2f2;border:1.5px solid #fca5a5;border-radius:10px;padding:10px 14px;margin:10px 12px 0;font-size:.8rem;color:#7f1d1d;cursor:pointer;" onclick="switchTab('streakradar',[...document.querySelectorAll('.tab')].find(t=>(t.getAttribute('onclick')||'').includes('streakradar')))"><strong>🚨 Streak Radar: ${u.length} unusual streak${u.length>1?'s':''}</strong> &nbsp; ${top} <span style="text-decoration:underline;white-space:nowrap;">Open ▸</span></div>`;
+    }
+  }catch(e){}
+}
+function _srCont(propId,excludeDC){
+  const res=[];for(let k=0;k<=12;k++)res.push({num:0,den:0});
+  _srBuild().series.filter(S=>S.P.id===propId).forEach(S=>{
+    const skip=new Uint8Array(S.N);
+    if(excludeDC&&S.state==='DC'){for(let i=0;i<S.N;i++){const d=S.rows[i].dk;if(d>='2026-03-31'&&d<='2026-04-21')skip[i]=1;}}
+    let r=0;
+    for(let i=0;i<S.N-1;i++){
+      if(skip[i]){r=0;continue;}
+      r=S.flags[i]?r+1:0;
+      if(r===0||skip[i+1])continue;
+      const k=Math.min(r,12);res[k].den++;if(S.flags[i+1])res[k].num++;
+    }
+  });
+  return res;
+}
+function _srSelect(state,pid){_srSel={state,pid};_renderStreakRadar();const d=document.getElementById('srDetail');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});}
+function _renderStreakRadar(){
+  const box=document.getElementById('srTable');if(!box)return;
+  const {series}=_srBuild();
+  const fs=document.getElementById('srState'),fp=document.getElementById('srProp');
+  if(fs&&!fs.options.length){fs.innerHTML='<option value="">All states</option>'+[...new Set(series.map(S=>S.state))].map(s=>`<option>${s}</option>`).join('');}
+  if(fp&&!fp.options.length){fp.innerHTML='<option value="">All streak types</option>'+_SR_PROPS.map(P=>`<option value="${P.id}">${P.lab}</option>`).join('');}
+  const fState=fs?fs.value:'',fProp=fp?fp.value:'';
+  const showAll=document.getElementById('srAll')?.checked;
+  let act=_srActive().filter(S=>(!fState||S.state===fState)&&(!fProp||S.P.id===fProp));
+  const unusualAll=_srUnusual().length;
+  const list=showAll?act:act.slice(0,15);
+  let h=`<div style="font-size:.8rem;margin-bottom:10px;padding:9px 12px;border-radius:8px;background:${unusualAll?'#fef2f2':'#f0fdf4'};border:1.5px solid ${unusualAll?'#fca5a5':'#86efac'};color:${unusualAll?'#7f1d1d':'#065f46'};font-weight:700;">${unusualAll?'🚨 '+unusualAll+' unusual streak'+(unusualAll>1?'s':'')+' active right now':'🟢 No unusual streaks right now — the list below is the closest to unusual.'}</div>`;
+  h+=`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;"><thead><tr style="text-align:left;color:var(--g5);font-size:.68rem;text-transform:uppercase;letter-spacing:.4px;"><th style="padding:6px 8px;">State</th><th>Streak type</th><th style="text-align:center">In a row</th><th>Started</th><th style="text-align:right">Odds</th><th style="text-align:right" title="How many runs this long a state's whole history should contain">Expected in history</th><th style="text-align:right">State record</th><th style="padding-left:12px">Status</th></tr></thead><tbody>`;
+  list.forEach(S=>{
+    const L=_srLevel(S.E),sel=_srSel&&_srSel.state===S.state&&_srSel.pid===S.P.id;
+    h+=`<tr onclick="_srSelect('${S.state}','${S.P.id}')" style="cursor:pointer;border-top:1px solid var(--g2);${sel?'background:#eff6ff;':''}"><td style="padding:7px 8px;font-weight:800;">${S.state}</td><td>${S.P.lab}</td><td style="text-align:center;font-weight:800;">${S.n}</td><td>${_srStart(S)}</td><td style="text-align:right">1 in ${_srFmt(S.odds)}</td><td style="text-align:right">${_srFmt(S.E)}×</td><td style="text-align:right">${S.best}</td><td style="padding-left:12px;"><span style="background:${L.bg};color:${L.col};border-radius:10px;padding:2px 8px;font-weight:700;white-space:nowrap;">${L.ico} ${L.lab}</span></td></tr>`;
+  });
+  if(!list.length)h+=`<tr><td colspan="8" style="padding:14px;color:var(--g5);">No active streaks match this filter.</td></tr>`;
+  h+=`</tbody></table></div>`;
+  if(!showAll&&act.length>15)h+=`<div style="font-size:.7rem;color:var(--g5);margin-top:6px;">Showing the 15 most unusual of ${act.length}. Tick "Show all" to see the rest.</div>`;
+  box.innerHTML=h;
+  // detail
+  const top=act[0]||_srActive()[0];
+  if(!_srSel&&top)_srSel={state:top.state,pid:top.P.id};
+  _srRenderDetail();
+}
+function _srRenderDetail(){
+  const el=document.getElementById('srDetail');if(!el)return;
+  if(!_srSel){el.innerHTML='';return;}
+  const S=_srBuild().series.find(x=>x.state===_srSel.state&&x.P.id===_srSel.pid);
+  if(!S){el.innerHTML='';return;}
+  const L=_srLevel(S.E),run=S.rows.slice(S.N-S.n);
+  let h=`<div style="border:2px solid ${L.col};border-radius:12px;overflow:hidden;">`;
+  h+=`<div style="background:${L.bg};padding:12px 16px;border-bottom:1px solid var(--g2);"><div style="font-size:1rem;font-weight:800;color:${L.col};">${L.ico} ${S.state} · ${S.P.lab}</div><div style="font-size:.8rem;margin-top:3px;color:var(--g7);">${S.n?`<strong>${S.n}</strong> draw${S.n>1?'s':''} in a row since ${_srStart(S)} · odds 1 in ${_srFmt(S.odds)} · a state's whole history should contain this ${_srFmt(S.E)}× · ${L.lab}`:'No active run right now.'}</div></div><div style="padding:14px 16px;">`;
+  if(S.n){
+    h+=`<div style="font-size:.68rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">The run${S.n>60?' (latest 60)':''}</div><div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;">`;
+    run.slice(-60).forEach(r=>{h+=`<span style="background:var(--g0);border:1px solid var(--g3);border-radius:7px;padding:3px 7px;font-family:'DM Mono',monospace;font-size:.78rem;cursor:pointer;" onclick="showNumModal('${r.sorted}')" title="${r.dateStr} ${r.draw}">${r.number}<span style="font-size:.55rem;color:var(--g5);margin-left:4px;">${r.dateStr.replace(/, \d{4}/,'')} ${r.draw==='midday'?'M':'E'}</span></span>`;});
+    h+=`</div>`;
+    // digits in the run
+    const dc=Array(10).fill(0);run.forEach(r=>[...r.number].forEach(d=>dc[+d]++));
+    const tot=run.length*5,exp=tot/10,mx=Math.max(...dc,exp)||1;
+    const sums=run.map(r=>r.sum),avg=(sums.reduce((a,b)=>a+b,0)/sums.length).toFixed(1);
+    const allAvg=(S.rows.reduce((a,r)=>a+r.sum,0)/S.N).toFixed(1);
+    h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:14px;"><div><div style="font-size:.68rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Digits in the run (line = expected)</div><div style="display:flex;align-items:flex-end;gap:5px;height:80px;">`;
+    for(let d=0;d<10;d++){const ht=Math.round(dc[d]/mx*70);const dev=dc[d]-exp;h+=`<div style="flex:1;text-align:center;font-size:.62rem;"><div style="height:${ht}px;background:${dev>exp*0.35?'#f59e0b':dev<-exp*0.35?'#93c5fd':'#a5b4fc'};border-radius:3px 3px 0 0;margin-top:${70-ht}px;"></div><div style="font-weight:700;">${d}</div><div style="color:var(--g5);">${dc[d]}</div></div>`;}
+    h+=`</div><div style="font-size:.65rem;color:var(--g5);margin-top:4px;">Expected about ${exp.toFixed(1)} of each digit.</div></div>`;
+    h+=`<div style="font-size:.8rem;line-height:1.7;"><div style="font-size:.68rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Sums</div>Average sum in the run: <strong>${avg}</strong> (this state overall: ${allAvg})<br>Lowest ${Math.min(...sums)} · highest ${Math.max(...sums)}<br>State record for this streak type: <strong>${S.best}</strong> in a row${S.bestEnd>=0?` (ended ${S.rows[S.bestEnd].dateStr})`:''}</div></div>`;
+  }
+  // what happened after runs like this historically
+  const A=_srCont(S.P.id,false),B=_srCont(S.P.id,true);
+  const pAll=(()=>{let a=0,b=0;_srBuild().series.filter(x=>x.P.id===S.P.id).forEach(x=>{a+=x.flags.reduce((q,v)=>q+v,0);b+=x.N;});return b?a/b:0;})();
+  h+=`<div style="font-size:.68rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin:4px 0 6px;">After a run of this type, how often did the next draw continue it? (all states, all history)</div>`;
+  h+=`<div style="overflow-x:auto;"><table style="border-collapse:collapse;font-size:.74rem;"><thead><tr style="color:var(--g5);"><th style="padding:4px 10px;text-align:left;">Run so far</th>`;
+  for(let k=1;k<=12;k++)h+=`<th style="padding:4px 8px;">${k}${k===12?'+':''}</th>`;
+  h+=`</tr></thead><tbody>`;
+  [['All history',A],['Without DC 3/31–4/21/2026',B]].forEach(([lab,C])=>{
+    h+=`<tr style="border-top:1px solid var(--g2);"><td style="padding:4px 10px;white-space:nowrap;">${lab}</td>`;
+    for(let k=1;k<=12;k++){const c=C[k];h+=`<td style="padding:4px 8px;text-align:center;" title="${c.num} of ${c.den}">${c.den?Math.round(c.num/c.den*100)+'%':'—'}<div style="font-size:.55rem;color:var(--g5);">${c.den?'n='+c.den:''}</div></td>`;}
+    h+=`</tr>`;
+  });
+  h+=`</tbody></table></div><div style="font-size:.7rem;color:var(--g5);margin-top:6px;">Base rate for this type: <strong>${(pAll*100).toFixed(0)}%</strong> per draw. If the row stays near that number as the run grows, a streak tells you nothing about the next draw. The exception is when a run is so long that the draw process itself looks abnormal (like DC's 44 singles in a row).</div>`;
+  h+=`</div></div>`;
+  el.innerHTML=h;
+}
+function _srInit(){_srUpdateBadge();}
+window.addEventListener('load',function(){setTimeout(_srInit,300);});
+// ========== END STREAK RADAR ==========
 
 // ========== DC STREAK ANALYSIS ==========
 function _renderDCStreak(){
