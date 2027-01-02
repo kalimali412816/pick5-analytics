@@ -3814,7 +3814,7 @@ tr:hover td{background:var(--b0);}
 </main>
 
 <!-- Data file: bump ?v=N every time you update lottolens-data.js to force browsers to fetch the new version -->
-<script src="lottolens-data.js?v=736"></script>
+<script src="lottolens-data.js?v=737"></script>
 <script>
 
 // ================================================================
@@ -19169,7 +19169,8 @@ function _srRenderDetail(){
   el.innerHTML=h;
 }
 // ---- numbers that would keep the selected streak alive ----
-let _srRank='fit',_srInc='',_srMore=0;
+let _srRank='fit',_srInc='',_srMore=0,_srPat='';
+const _SR_PATS=[['S','11111','S — all different'],['D','2111','D — one pair'],['DD','221','DD — two pair'],['T','311','T — triple'],['TD','32','TD — triple + pair'],['Q','41','Q — quad'],['5X','5','5X — five of a kind']];
 const _srComboCache={},_srStatCache={};
 function _srCombos(P){
   if(_srComboCache[P.id])return _srComboCache[P.id];
@@ -19188,6 +19189,7 @@ function _srStats(S){
 }
 function _srSetRank(v){_srRank=v;_srRenderDetail();}
 function _srSetInc(v){_srInc=v;_srRenderDetail();}
+function _srSetPat(v){_srPat=v;_srRenderDetail();}
 function _srToggleMore(){_srMore=(_srMore+1)%3;_srRenderDetail();}
 function _srCandidates(S,run){
   const combos=_srCombos(S.P),st=_srStats(S);
@@ -19201,7 +19203,9 @@ function _srCandidates(S,run){
     const gap=e.last<0?Infinity:S.N-1-e.last;
     return {key:c.key,straights:c.straights,fit,n:e.n,gap,last:e.last,inRun:inRun[c.key]||0};
   });
+  const patCount={};rows.forEach(r=>{const s=_srSig(r.key);patCount[s]=(patCount[s]||0)+1;});
   if(_srInc!=='')rows=rows.filter(r=>r.key.includes(_srInc));
+  if(_srPat!==''){const want=(_SR_PATS.find(p=>p[0]===_srPat)||[])[1];rows=rows.filter(r=>_srSig(r.key)===want);}
   const sorters={fit:(a,b)=>b.fit-a.fit||b.n-a.n,overdue:(a,b)=>(b.gap===Infinity?1e9:b.gap)-(a.gap===Infinity?1e9:a.gap),common:(a,b)=>b.n-a.n||b.fit-a.fit};
   rows.sort(sorters[_srRank]||sorters.fit);
   const lim=_srMore===2?rows.length:_srMore===1?100:30,shown=rows.slice(0,lim);
@@ -19209,13 +19213,13 @@ function _srCandidates(S,run){
   let h=`<div style="margin:6px 0 16px;border-top:1px dashed var(--g3);padding-top:14px;">`;
   h+=`<div style="font-size:.68rem;font-weight:700;color:var(--g5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Numbers that would keep this streak alive</div>`;
   h+=`<div style="font-size:.78rem;margin-bottom:8px;"><strong>${combos.length}</strong> boxed combos (<strong>${totalStraights.toLocaleString()}</strong> of 100,000 straight numbers, ${(totalStraights/1000).toFixed(1)}%) qualify as <em>${S.P.lab}</em>. Ranked below:</div>`;
-  h+=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:.74rem;"><span>Rank by ${sel('rk',_srRank,[['fit','Fit with this run'],['overdue','Most overdue in '+S.state],['common','Most drawn in '+S.state]],'_srSetRank')}</span><span>Must include ${sel('inc',_srInc,[['','any digit'],...[0,1,2,3,4,5,6,7,8,9].map(d=>[d,String(d)])],'_srSetInc')}</span><button onclick="_copyToClipboard('${shown.map(r=>r.key).join(' ')}',this)" style="background:var(--b5);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;">📋 Copy ${shown.length}</button>${rows.length>shown.length?`<button onclick="_copyToClipboard('${rows.map(r=>r.key).join(' ')}',this)" style="background:var(--g1);border:1.5px solid var(--g3);border-radius:6px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;">📋 Copy all ${rows.length}</button>`:''}</div>`;
+  h+=`<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px;font-size:.74rem;"><span>Rank by ${sel('rk',_srRank,[['fit','Fit with this run'],['overdue','Most overdue in '+S.state],['common','Most drawn in '+S.state]],'_srSetRank')}</span><span>Must include ${sel('inc',_srInc,[['','any digit'],...[0,1,2,3,4,5,6,7,8,9].map(d=>[d,String(d)])],'_srSetInc')}</span><span>Pattern ${sel('pat',_srPat,[['','all patterns'],..._SR_PATS.filter(p=>patCount[p[1]]).map(p=>[p[0],p[2]+' ('+patCount[p[1]]+')'])],'_srSetPat')}</span><button onclick="_copyToClipboard('${shown.map(r=>r.key).join(' ')}',this)" style="background:var(--b5);color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;">📋 Copy ${shown.length}</button>${rows.length>shown.length?`<button onclick="_copyToClipboard('${rows.map(r=>r.key).join(' ')}',this)" style="background:var(--g1);border:1.5px solid var(--g3);border-radius:6px;padding:4px 10px;font-size:.72rem;font-weight:700;cursor:pointer;">📋 Copy all ${rows.length}</button>`:''}</div>`;
   h+=`<div style="overflow-x:auto;"><table style="border-collapse:collapse;font-size:.76rem;min-width:520px;"><thead><tr style="text-align:left;color:var(--g5);font-size:.66rem;text-transform:uppercase;letter-spacing:.4px;"><th style="padding:5px 8px;">Boxed</th><th style="text-align:center">Straights</th><th style="text-align:center" title="How closely its digits match the digits seen in the run. 1.0× = average.">Fit</th><th style="text-align:center">Drawn in ${S.state}</th><th>Last seen in ${S.state}</th><th style="text-align:center">In this run</th></tr></thead><tbody>`;
   shown.forEach(r=>{
     const last=r.last<0?'never':`${S.rows[r.last].dateStr.replace(/, \d{4}/,'')} (${r.gap} draw${r.gap===1?'':'s'} ago)`;
     h+=`<tr style="border-top:1px solid var(--g2);cursor:pointer;" onclick="showNumModal('${r.key}')"><td style="padding:5px 8px;font-family:'DM Mono',monospace;font-weight:700;letter-spacing:1px;">${r.key}</td><td style="text-align:center">${r.straights}</td><td style="text-align:center;font-weight:700;color:${r.fit>=1.25?'#c2410c':r.fit<=0.75?'#2563eb':'var(--g7)'};">${r.fit.toFixed(2)}×</td><td style="text-align:center">${r.n}×</td><td>${last}</td><td style="text-align:center">${r.inRun?r.inRun+'×':'—'}</td></tr>`;
   });
-  if(!shown.length)h+=`<tr><td colspan="6" style="padding:12px;color:var(--g5);">No qualifying combos contain that digit.</td></tr>`;
+  if(!shown.length)h+=`<tr><td colspan="6" style="padding:12px;color:var(--g5);">No qualifying combos match those filters.</td></tr>`;
   h+=`</tbody></table></div>`;
   if(rows.length>30)h+=`<button onclick="_srToggleMore()" style="margin-top:8px;background:var(--g1);border:1.5px solid var(--g3);border-radius:6px;padding:4px 10px;font-size:.72rem;cursor:pointer;">${_srMore===0?'Show top '+Math.min(100,rows.length):_srMore===1&&rows.length>100?'Show all '+rows.length:'Show top 30'}</button>`;
   h+=`<div style="font-size:.68rem;color:var(--g5);margin-top:8px;">Fit compares each combo's digits with the digits in the run (based on just ${run.length} draw${run.length===1?'':'s'}, so it gets more meaningful as the run grows). Every draw is independent, so these are the numbers that would continue the streak, not numbers that are more likely than any other qualifying one.</div></div>`;
